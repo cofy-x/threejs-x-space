@@ -12,7 +12,6 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@threejs-x-space/experience-attention-atlas": "workspace:*",
     "@threejs-x-space/experience-courier": "workspace:*",
     "@threejs-x-space/experience-cube": "workspace:*",
     "@threejs-x-space/experience-living-ink": "workspace:*",

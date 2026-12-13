@@ -530,7 +530,7 @@ export function CubePreview() {
             OCTO / BENEATH THE SURFACE
           </text>
           <text x="647" y="31">
-            NO. 007
+            NO. 006
           </text>
           <text x="271" y="399">
             EIGHT ARMS. ONE OBSESSION.

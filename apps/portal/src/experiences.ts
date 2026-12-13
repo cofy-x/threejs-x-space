@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import { AttentionAtlasPreview } from "./components/attention-atlas-preview";
 import { CourierPreview } from "./components/courier-preview";
 import { CubePreview } from "./components/cube-preview";
 import { LivingInkPreview } from "./components/living-ink-preview";
@@ -136,28 +135,8 @@ export const EXPERIENCES: ExperienceMeta[] = [
       })),
   },
   {
-    id: "attention-atlas",
-    number: "06",
-    title: "Attention Atlas",
-    shortTitle: "Attention Atlas",
-    description:
-      "Step inside the Original Transformer and DeepSeek-V4.1-Flash. Unfold each module, follow its animated computation, and compare related mechanisms side by side.",
-    path: "/experiences/attention-atlas",
-    tags: ["AI Architecture", "Interactive 3D", "Visual Learning"],
-    accent: "#387c70",
-    chromeTheme: "dark",
-    runtime: "WebGL / R3F",
-    interaction: "Compare / Inspect / Explore",
-    status: "live",
-    preview: AttentionAtlasPreview,
-    load: () =>
-      import("@threejs-x-space/experience-attention-atlas").then((module) => ({
-        default: module.AttentionAtlasExperience,
-      })),
-  },
-  {
     id: "cube",
-    number: "07",
+    number: "06",
     title: "Octo's Cube",
     shortTitle: "Octo's Cube",
     description:

@@ -260,7 +260,7 @@ export function CubeExperience() {
         </div>
         <div className="octo-header-right">
           <span className="octo-edition">
-            THE UNDERWATER OBSERVATORY <b>NO. 007</b>
+            THE UNDERWATER OBSERVATORY <b>NO. 006</b>
           </span>
           <button
             className="octo-icon"
@@ -344,7 +344,7 @@ export function CubeExperience() {
             <span>Drag to orbit</span>
           </div>
           <div className="octo-specimen">
-            OCTO / OCEAN STUDY 07<span>EIGHT ARMS · SIX COLORS · ONE MIND</span>
+            OCTO / OCEAN STUDY 06<span>EIGHT ARMS · SIX COLORS · ONE MIND</span>
           </div>
         </div>
         <aside className="octo-panel">
