@@ -54,9 +54,9 @@ Idle controls fade and return on movement, touch or keyboard input. A hidden tab
 
 ## Runtime and review
 
-The [Portal preview](../../apps/portal/src/components/cube-preview.tsx) loads one WebP. The scene loads on entry to the route. Desktop and touch layouts cap drawing-buffer area at 3.2 and 1.1 megapixels respectively. Sustained slow frames reduce resolution, and pausing restores the preferred detail. Small screens and coarse pointers use the lighter shelf, fewer arm and sucker polygons, a smaller shadow map and fewer optical samples.
+The [Portal preview](../../apps/portal/src/components/cube-preview.tsx) loads one WebP. The scene loads on entry to the route. The [resolution controller](src/viewport.ts) caps drawing-buffer area at 3.2 megapixels on desktop and 1.1 megapixels on small or touch screens. Sustained slow frames reduce resolution, and pausing restores the preferred detail. Small screens and coarse pointers use the lighter shelf, fewer arm and sucker polygons, a smaller shadow map and fewer optical samples.
 
-On desktop, the [render targets](src/optics/post.ts) use up to four samples per pixel when both color and depth support them. HDR remains available without multisampling. Devices without float color attachments use an eight-bit path with hemisphere fill. A missing model, lost WebGL context or shader failure shows a retry action.
+On desktop, the [render targets](src/optics/post.ts) use up to four samples per pixel when both color and depth support them. HDR remains available without multisampling. Devices without float color attachments use an eight-bit path with hemisphere fill. A missing model, lost WebGL context or shader failure shows a retry action. You can still exit full screen during recovery. Retrying keeps the scramble, time and speed and returns the camera to Habitat.
 
 The 4K export samples the current pose, renders at the requested size and restores the previous buffer. If a device cannot allocate the full drawing buffer, the player reports the failed export. Device memory and texture limits still apply.
 
@@ -70,3 +70,5 @@ pnpm typecheck
 ```
 
 To review the production base path, run `pnpm --filter @threejs-x-space/portal preview --base /threejs-x-space/` after building. Open experiment 06 from the Portal. Check a full solve, a reverse seek, the solution net, a new scramble and an export. On desktop and at 390 × 844, check the opening silhouette, the upper turn near 1.58 seconds, the front turn near 7 seconds, a lower handoff and the final inspection. Also test a slow turn, a free orbit and a return to the preset.
+
+For display changes, pause mid-turn and switch pixel density without resizing the window. Check that the drawing buffer follows the new density up to the area cap. Rotate a phone and export immediately. The PNG should follow the new orientation and the live view should return to its normal resolution.

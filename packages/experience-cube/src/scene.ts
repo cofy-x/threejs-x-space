@@ -13,6 +13,7 @@ import { createPuzzle } from "./puzzle";
 import { createReef } from "./reef";
 import { createTentacles } from "./tentacles";
 import { createPose } from "./timeline";
+import { CAPTURE_EDGE, captureSize, createRenderScale } from "./viewport";
 
 const OCTO_URL = new URL("./assets/octo.glb", import.meta.url).href;
 
@@ -63,18 +64,20 @@ function imageBlob(canvas: HTMLCanvasElement) {
 /** One WebGL lifetime per route visit, including cancellation during async loading. */
 export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: SceneEvents) {
   const cleanup: (() => void)[] = [];
-  let stopped = false;
+  type StopReason = "failure" | "unmount";
+  let stopped: StopReason | undefined;
   let frame = 0;
   let last = 0;
 
-  function dispose() {
-    stopped = true;
+  function dispose(reason: StopReason) {
+    if (stopped) return;
+    stopped = reason;
     cancelAnimationFrame(frame);
     while (cleanup.length) cleanup.pop()?.();
   }
   function fail(error: unknown) {
     if (stopped) return;
-    dispose();
+    dispose("failure");
     player.pause();
     console.error("Could not render Octo's Cube.", error);
     events.failure(
@@ -94,7 +97,13 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
     });
     if (!context) throw new Error("WebGL 2 is unavailable");
     const renderer = new T.WebGLRenderer({ canvas, context, alpha: false });
-    cleanup.push(() => renderer.dispose());
+    cleanup.push(() => {
+      renderer.dispose();
+      // Retry creates a fresh canvas. A development effect restart can
+      // reuse a connected, healthy one, so leave its context intact.
+      if ((stopped === "failure" || !canvas.isConnected) && !context.isContextLost())
+        renderer.forceContextLoss();
+    });
     // Three logs link failures and continues drawing. Surface them after the
     // pass so the player never reports a partially drawn scene as ready.
     let shaderError: Error | undefined;
@@ -162,17 +171,17 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
 
     let width = 0,
       height = 0;
-    let scale = 1;
     let currentScale = 0;
-    const preferredScale = () => (player.moving ? scale : 1);
+    const renderScale = createRenderScale(mobile);
+    // Moving a window between displays can change DPR without a CSS resize.
+    const preferredScale = (dt = 0) =>
+      renderScale(width, height, devicePixelRatio, player.moving, dt);
     const lastPosition = new T.Vector3();
     const lastRotation = new T.Quaternion();
     let renderedTime = -1;
     let renderedLight = -1;
     let renderedFov = 0;
     let lastProgress = 0;
-    let slowFrames = 0;
-    let fastFrames = 0;
 
     function setBuffer(w: number, h: number) {
       renderer.setSize(w, h, false);
@@ -188,11 +197,9 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
         height = h;
         director.resize(width, height);
       }
-      const cap = mobile ? 1_100_000 : 3_200_000;
-      const dpr = Math.min(mobile ? 1.8 : 2, devicePixelRatio, Math.sqrt(cap / (width * height)));
       currentScale = preferredScale();
-      const nextWidth = Math.max(1, Math.round(width * dpr * currentScale));
-      const nextHeight = Math.max(1, Math.round(height * dpr * currentScale));
+      const nextWidth = Math.max(1, Math.round(width * currentScale));
+      const nextHeight = Math.max(1, Math.round(height * currentScale));
       if (resized || canvas.width !== nextWidth || canvas.height !== nextHeight)
         setBuffer(nextWidth, nextHeight);
     }
@@ -200,22 +207,6 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     cleanup.push(() => observer.disconnect());
-
-    function quality(delta: number) {
-      if (delta > 0 && player.moving) {
-        const cost = delta > 0.1 ? 6 : delta > 0.035 ? 1 : -1;
-        slowFrames = Math.max(0, slowFrames + cost);
-        fastFrames = delta < 0.02 ? fastFrames + 1 : 0;
-        if (slowFrames >= 24) {
-          scale = Math.max(mobile ? 0.62 : 0.66, scale - 0.14);
-          slowFrames = 0;
-        } else if (fastFrames >= 100) {
-          scale = Math.min(1, scale + 0.14);
-          fastFrames = 0;
-        }
-      }
-      if (currentScale !== preferredScale()) resize();
-    }
 
     // A download can arrive between an input event and the next animation
     // frame. Sample the same state for both paths without advancing on export.
@@ -245,19 +236,19 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
 
     function capture() {
       const gl = renderer.getContext();
-      const limit = 3840;
       if (
         gl.isContextLost() ||
-        renderer.capabilities.maxTextureSize < limit ||
-        gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) < limit
+        renderer.capabilities.maxTextureSize < CAPTURE_EDGE ||
+        gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) < CAPTURE_EDGE
       )
         throw new Error("4K exceeds the available drawing buffer");
+      // Full screen and orientation changes can precede ResizeObserver.
+      resize();
       syncPose(0);
-      const ratio = limit / Math.max(width, height);
       const w = canvas.width,
         h = canvas.height;
       try {
-        setBuffer(Math.max(1, Math.round(width * ratio)), Math.max(1, Math.round(height * ratio)));
+        setBuffer(...captureSize(width, height));
         if (gl.drawingBufferWidth !== canvas.width || gl.drawingBufferHeight !== canvas.height)
           throw new Error("The browser reduced the 4K drawing buffer");
         draw(0);
@@ -281,7 +272,7 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
       try {
         const dt = last ? Math.min(0.25, (now - last) / 1000) : 0;
         last = now;
-        quality(dt);
+        if (currentScale !== preferredScale(dt)) resize();
         const advancing = player.playing;
         player.advance(dt);
         syncPose(dt);
@@ -324,5 +315,5 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
   frame = requestAnimationFrame(() => {
     void start().catch(fail);
   });
-  return dispose;
+  return () => dispose("unmount");
 }

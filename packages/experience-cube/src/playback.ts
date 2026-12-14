@@ -17,6 +17,7 @@ export function createPlayback(reduced: boolean) {
   const total = duration(moves.solution.length);
 
   function seek(seconds: number) {
+    if (!Number.isFinite(seconds)) return;
     time = Math.min(total, Math.max(0, seconds));
     idleTime = 0;
     phase = "paused";
@@ -73,6 +74,7 @@ export function createPlayback(reduced: boolean) {
       phase = "resting";
     },
     advance(dt: number) {
+      if (!Number.isFinite(dt) || dt <= 0) return;
       if (phase === "resting" && !player.reduced) idleTime += dt;
       if (!player.playing) return;
       time = Math.min(total, time + dt * player.speed);

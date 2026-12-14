@@ -103,7 +103,7 @@ function multiplyQuaternion(a: Orientation, b: Orientation): Orientation {
  */
 export function applyMove(cubies: readonly Cubie[], move: Move): Cubie[] {
   if (
-    !(move.axis in axisIndex) ||
+    !Object.hasOwn(axisIndex, move.axis) ||
     (move.layer !== -1 && move.layer !== 1) ||
     !Number.isSafeInteger(move.turns)
   ) {

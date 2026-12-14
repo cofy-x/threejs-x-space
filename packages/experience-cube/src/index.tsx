@@ -297,7 +297,9 @@ export function CubeExperience() {
         else if (full && !document.fullscreenElement) setFull(false);
         return;
       }
-      if (!ready || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      const key = event.key.toLowerCase();
+      if (!ready && !(full && key === "f")) return;
       // Scrubbing leaves focus on the range. Keep native stepping and
       // endpoint keys while allowing playback and camera shortcuts.
       if (
@@ -305,7 +307,7 @@ export function CubeExperience() {
         ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
       )
         return;
-      if (event.repeat && (event.key === " " || event.key.toLowerCase() === "f")) {
+      if (event.repeat && (key === " " || key === "f")) {
         event.preventDefault();
         return;
       }
@@ -315,7 +317,7 @@ export function CubeExperience() {
         event.target.closest("button,summary")
       )
         return;
-      switch (event.key.toLowerCase()) {
+      switch (key) {
         case " ":
           toggle();
           break;
@@ -335,8 +337,6 @@ export function CubeExperience() {
           void fullscreen();
           break;
         case "r":
-          choose("Habitat");
-          break;
         case "1":
           choose("Habitat");
           break;
@@ -373,6 +373,14 @@ export function CubeExperience() {
     document.addEventListener("keydown", keyboard);
     return () => document.removeEventListener("keydown", keyboard);
   }, [choose, closePanel, full, fullscreen, panel, ready, seek, step, toggle, total, wake]);
+
+  const screenButton = (
+    <Tool
+      name={full ? "exit" : "fullscreen"}
+      title={full ? "Exit full screen" : "Full screen"}
+      action={() => void fullscreen()}
+    />
+  );
 
   return (
     <section
@@ -420,6 +428,7 @@ export function CubeExperience() {
       )}
       <header className="octo-header octo-chrome">
         <h1>Octo’s Cube</h1>
+        {!ready && full && screenButton}
         {ready && (
           <div className="octo-lenses">
             <div className="octo-switch" role="group" aria-label="Camera view">
@@ -546,11 +555,7 @@ export function CubeExperience() {
                   disabled={saving}
                   label="4K"
                 />
-                <Tool
-                  name={full ? "exit" : "fullscreen"}
-                  title={full ? "Exit full screen" : "Full screen"}
-                  action={() => void fullscreen()}
-                />
+                {screenButton}
               </div>
             </div>
           </footer>

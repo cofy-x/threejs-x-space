@@ -137,6 +137,9 @@ test("solved status ignores the invisible orientation of a face center", () => {
 });
 
 test("invalid move and scramble input fails before corrupting the cube", () => {
+  for (const axis of ["w", "toString"]) {
+    assert.throws(() => applyMove(solvedCubies(), { ...faces[0], axis }), RangeError);
+  }
   for (const turns of [NaN, Infinity, 0.5]) {
     assert.throws(() => applyMove(solvedCubies(), { ...faces[0], turns }), RangeError);
   }

@@ -6,6 +6,27 @@ const { createPlayback } = await loadSource("playback");
 const { MOVE_SECONDS, INSPECTION_SECONDS } = await loadSource("timeline");
 const { cubeAtMove, isSolved } = await loadSource("cube-state");
 
+test("invalid time samples cannot poison the idle clock or an active solve", () => {
+  const player = createPlayback(false);
+  player.advance(2);
+  for (const delta of [NaN, Infinity, -1]) player.advance(delta);
+  assert.equal(player.ambient, 2);
+  player.toggle();
+  player.advance(1.5);
+  for (const value of [NaN, Infinity, -Infinity]) {
+    player.seek(value);
+    player.advance(value);
+  }
+  player.advance(-1);
+  assert.equal(player.playing, true);
+  assert.equal(player.time, 1.5);
+  assert.equal(player.ambient, 3.5);
+  player.seek(-1);
+  assert.equal(player.time, 0);
+  player.seek(100);
+  assert.equal(player.time, player.snapshot().total);
+});
+
 test("stepping respects both endpoints, including the final inspection", () => {
   const player = createPlayback(false);
   const { total, solution } = player.snapshot();

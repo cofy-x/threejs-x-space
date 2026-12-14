@@ -48,9 +48,12 @@
   background: #00171c88;
 }
 
-.portal-shell:has(.octo[data-visible="false"]:not([data-pinned])):not(:has(:focus-visible))
-  .portal-nav,
 .portal-shell:has(.octo[data-full="true"]) .portal-nav {
+  visibility: hidden;
+}
+
+.portal-shell:has(.octo[data-visible="false"]:not([data-pinned])):not(:has(:focus-visible))
+  .portal-nav {
   opacity: 0;
   pointer-events: none;
 }
@@ -176,6 +179,9 @@
 }
 .octo[data-full="true"] h1 {
   margin-left: 0;
+}
+.octo .octo-header > .octo-tool {
+  margin-left: auto;
 }
 .octo-lenses,
 .octo-switch,
