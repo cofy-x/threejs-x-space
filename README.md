@@ -83,6 +83,8 @@ The portal is published at:
 
 The [GitHub Pages workflow](.github/workflows/deploy-pages.yml) builds and deploys every push to `main`. It can also be started manually from GitHub Actions.
 
+The [Portal build](apps/portal/vite.config.ts) emits a small HTML entry for each live path in the [experience registry](apps/portal/src/experiences.ts). Pages serves these files at the extensionless URLs in the catalog, so opening or refreshing an experience returns HTTP 200. The workflow keeps `404.html` as a fallback for unknown paths.
+
 ## Project status
 
 This is an evolving experiment collection. Experience concepts, shared primitives, and internal APIs may change as new work reveals better abstractions.

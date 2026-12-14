@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ExperienceBoundary } from "./components/experience-boundary";
 import { PortalNav } from "./components/portal-nav";
 import { EXPERIENCES } from "./experiences";
@@ -17,6 +17,12 @@ function ExperienceFallback({ theme }: { theme: "dark" | "light" }) {
       <i aria-hidden="true" />
     </div>
   );
+}
+
+function RouteFallback() {
+  const { pathname, search, hash } = useLocation();
+  const entry = EXPERIENCE_ROUTES.find(({ path }) => pathname === `${path}.html`);
+  return <Navigate to={entry ? { pathname: entry.path, search, hash } : "/"} replace />;
 }
 
 export function App() {
@@ -39,7 +45,7 @@ export function App() {
               }
             />
           ))}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<RouteFallback />} />
         </Routes>
       </main>
     </div>
