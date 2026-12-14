@@ -1,0 +1,171 @@
+.rain {
+  --edge: clamp(18px, 2.35vw, 38px);
+  --base: max(var(--edge), env(safe-area-inset-bottom));
+  position: relative;
+  isolation: isolate;
+  color: #fffcf1;
+  background: #101526;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rain canvas,
+.rain-load,
+.rain-hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rain canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.rain canvas:active { cursor: grabbing; }
+.rain canvas:focus-visible { outline: 2px solid #ffddac; outline-offset: -3px; }
+
+.rain-hud {
+  pointer-events: none;
+  transition: opacity 380ms;
+  background: linear-gradient(transparent 81%, rgb(6 8 17 / 32%));
+}
+
+.rain-notice {
+  position: absolute;
+  top: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 14px;
+  background: rgb(9 13 22 / 85%);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+@media (pointer: fine) {
+  .rain[data-idle] .rain-hud:not(:has(:focus-visible, .rain-actions:hover)) { opacity: 0; }
+  .rain[data-idle] canvas { cursor: none; }
+}
+
+.rain-actions, .rain-guide, .rain-keys, .rain-keys span, .rain button {
+  display: flex;
+  align-items: center;
+}
+
+.rain-guide, .rain-actions {
+  position: absolute;
+  bottom: var(--base);
+  min-height: 44px;
+}
+
+.rain-guide {
+  gap: 22px;
+  left: var(--edge);
+  text-shadow: 0 1px 6px #010313;
+  font-size: 13px;
+  font-weight: 500;
+  transition: opacity 400ms;
+}
+.rain-guide[data-exploring="true"] { opacity: 0; }
+.rain-keys { gap: 8px; }
+.rain-keys span { gap: 3px; }
+.rain-keys kbd {
+  min-width: 22px;
+  height: 23px;
+  text-align: center;
+  border: 1px solid rgb(255 251 240 / 43%);
+  background: rgb(9 13 22 / 43%);
+  border-radius: 5px;
+  font: 500 12px/21px var(--font-mono);
+}
+.rain svg { width: 20px; height: 20px; }
+.rain-actions { right: var(--edge); gap: 9px; }
+.rain button {
+  pointer-events: auto;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50px;
+  border: 1px solid rgb(255 250 237 / 29%);
+  background: rgb(11 14 24 / 58%);
+  backdrop-filter: blur(13px);
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.3;
+  font-family: inherit;
+  font-weight: 550;
+  transition: background-color 150ms;
+}
+.rain-actions button:first-child, .rain-load button { padding: 0 17px; }
+.rain-actions button:first-child svg { width: 16px; height: 16px; }
+.rain button:hover { background-color: rgb(61 64 80 / 72%); }
+.rain button:focus-visible { outline-color: #ffddac; }
+.rain button[aria-pressed="true"] { background: #ffebcc; color: #24202a; }
+.rain-touch, .rain-stick { display: none; }
+.rain-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.rain-load {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 72%, #643c46, transparent 61%),
+    linear-gradient(#11192c, #3f3f5f 40%, #292638 65%, #111421);
+}
+
+.rain-load p { max-width: 350px; font-size: 14px; line-height: 1.6; }
+.rain-load span { font: italic 46px/1.15 var(--font-serif); }
+
+@media (pointer: coarse), (max-width: 700px) {
+  .rain-actions { gap: 6px; }
+  .rain-actions button:first-child { padding: 0 12px; }
+  .rain-guide { gap: 12px; font-size: 12px; bottom: calc(var(--base) + 54px); }
+}
+@media (pointer: coarse) {
+  .rain-keys { display: none; }
+  .rain-touch { display: inline; }
+  .rain-guide { bottom: calc(var(--base) + 98px); }
+  .rain-stick {
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    position: absolute;
+    left: var(--edge);
+    bottom: var(--base);
+    width: clamp(76px, 22vw, 98px);
+    aspect-ratio: 1;
+    touch-action: none;
+    border-radius: 50%;
+    border: 1px solid rgb(255 251 240 / 44%);
+    background: rgb(7 11 22 / 32%);
+  }
+  .rain-stick i {
+    display: block;
+    width: 43%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 75%);
+    background: rgb(255 248 231 / 33%);
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain-hud, .rain-guide, .rain button { transition: none; }
+}
+@media (max-width: 350px) {
+  .rain { --edge: 12px; }
+  .rain-actions button:first-child { padding: 0 7px; gap: 4px; font-size: 12px; }
+}

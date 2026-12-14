@@ -12,6 +12,7 @@ The project uses Three.js, React Three Fiber, React, TypeScript, and Vite in a p
 
 | Experience | Main interaction | Details |
 | :--- | :--- | :--- |
+| [07 — After Rain](https://cofy-x.github.io/threejs-x-space/experiences/after-rain) | Walk through a Japanese neighborhood at dusk and see lanterns, clouds and wires reflected in the rain-soaked street. | [Experience notes](packages/experience-after-rain/README.md) · [Original prompt in English](packages/experience-after-rain/docs/original-prompt.md) |
 | [06 — Octo's Cube](https://cofy-x.github.io/threejs-x-space/experiences/cube) | Watch an octopus solve a layered cube with coordinated tentacles, inspect every turn, and replay a new scramble in an underwater studio. | [Experience notes](packages/experience-cube/README.md) |
 | [05 — Clockwork Courier](https://cofy-x.github.io/threejs-x-space/experiences/courier) | Guide a little postal robot across mechanical islands, reuse one energy core, and bring a lighthouse back to life. | [Experience notes](packages/experience-courier/README.md) |
 | [04 — Aster Robotics Lab](https://cofy-x.github.io/threejs-x-space/experiences/robot) | Initialize a field robot, calibrate its systems, and explore its mechanical anatomy in an interactive lab. | [Experience notes](packages/experience-robot/README.md) |
@@ -35,7 +36,7 @@ pnpm install
 pnpm dev
 ```
 
-The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `turbofan` as the ID. The `/threejs-x-space/` prefix applies to production builds, not the development server.
+The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `turbofan` as the ID. The `/threejs-x-space/` prefix applies to production builds, not the development server.
 
 ## Validation
 

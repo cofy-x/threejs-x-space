@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { AfterRainPreview } from "./components/after-rain-preview";
 import { CourierPreview } from "./components/courier-preview";
 import { CubePreview } from "./components/cube-preview";
 import { LivingInkPreview } from "./components/living-ink-preview";
@@ -152,6 +153,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-cube").then((module) => ({
         default: module.CubeExperience,
+      })),
+  },
+  {
+    id: "after-rain",
+    number: "07",
+    title: "After Rain",
+    shortTitle: "After Rain",
+    description:
+      "Follow the last light down a Japanese residential lane. Look up through the wires, then down at a sunset caught in the puddles.",
+    path: "/experiences/after-rain",
+    tags: ["First Person", "Global Illumination", "Reflections"],
+    accent: "#a64d32",
+    chromeTheme: "dark",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Look around",
+    status: "live",
+    preview: AfterRainPreview,
+    load: () =>
+      import("@threejs-x-space/experience-after-rain").then((module) => ({
+        default: module.AfterRainExperience,
       })),
   },
 ];

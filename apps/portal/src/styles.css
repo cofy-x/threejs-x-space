@@ -1355,3 +1355,16 @@ button:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+.after-rain-preview {
+  display: block;
+  width: 100%;
+  height: clamp(420px, 37vw, 580px);
+  object-fit: cover;
+  background: #151727;
+  box-shadow: 22px 24px 0 rgba(37, 35, 31, 0.055);
+}
+
+@media (max-width: 700px) {
+  .after-rain-preview { height: 105vw; }
+}
