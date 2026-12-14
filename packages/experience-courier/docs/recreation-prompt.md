@@ -1,5 +1,7 @@
 # Clockwork Courier recreation prompt
 
+> **Archive from the original release.** This document describes the first version of the game. For the remaster, see the [current controls](../README.md), [new brief](remaster-prompt.md) and [Blender sources](blender/README.md). The original generator produces a different joint hierarchy. Export its model to a separate directory.
+
 Copy the prompt below into a coding assistant working in a checkout of `threejs-x-space`. It is an implementation brief, not a guarantee of identical AI-generated geometry. Read the [recreation guide](recreating-the-game.md) for the reference workflow and the distinction between regenerating the scripted asset and making a new model.
 
 If the game already exists, the prompt asks the assistant to inspect and reuse it. For a separate variant, replace the package name, route, and title before starting. Blender MCP is useful for interactive authoring; the checked-in Blender script also works through the CLI without MCP.

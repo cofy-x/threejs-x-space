@@ -1,5 +1,7 @@
 # Recreating Clockwork Courier
 
+> **Archive from the original release.** This document describes the first version of the game. For the remaster, see the [current controls](../README.md), [new brief](remaster-prompt.md) and [Blender sources](blender/README.md). The original generator produces a different joint hierarchy. Export its model to a separate directory.
+
 This guide explains how the game was assembled and how to reproduce its workflow. For the rules and controls, start with the [experience README](../README.md). For an agent-assisted rebuild, use the [recreation prompt](recreation-prompt.md).
 
 ## Choose what to reproduce
@@ -49,11 +51,11 @@ Preserve the node names `Body`, `Head`, `ArmL`, `ArmR`, `LegL`, and `LegR`. Put 
 For a repeatable regeneration, run this from the repository root with `blender` on your PATH:
 
 ```sh
-COURIER_OUTPUT="$PWD/packages/experience-courier/src/assets/courier.glb" \
+COURIER_OUTPUT="/tmp/clockwork-courier-original/courier.glb" \
   blender --background --python packages/experience-courier/tools/build_courier.py
 ```
 
-This replaces the checked-in GLB. To inspect a candidate first, set `COURIER_OUTPUT` to another absolute filename. The script creates its output directory, builds in a temporary scene, exports only that scene's selected objects, and restores the previous scene in `finally`. It uses Blender node types to locate the Principled shader instead of relying on a localized node display name. If a different Blender version rejects a shader input or export option, compare it with the source before adapting the script.
+This writes the original model outside the working tree. The script creates its output directory, builds in a temporary scene, exports only that scene's selected objects, and restores the previous scene in `finally`. It uses Blender node types to locate the Principled shader instead of relying on a localized node display name. If a different Blender version rejects a shader input or export option, compare it with the source before adapting the script.
 
 For the MCP workflow:
 

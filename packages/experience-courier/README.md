@@ -1,73 +1,60 @@
 # Clockwork Courier
 
-A small puzzle adventure above the clouds. Guide Pip, a little postal robot, through the Cloudline Isles with one energy core and a very important delivery.
+The storm has passed, the lighthouse is dark and a mailship is still out there. Guide Pip, the little clockwork post carrier, across four floating islands with the last piece of daylight.
 
-## Experience brief
+**Experience 05** opens at `/experiences/courier` in the development portal. The production route is `/threejs-x-space/experiences/courier`. Run `pnpm --filter @threejs-x-space/portal dev` from the workspace root after installing the workspace dependencies. The checked-in models, weather volumes and light bakes are ready to use. Play requires WebGL 2.
 
-- **Premise:** reuse a single core to cross three mechanical obstacles, then deliver it to a sleeping lighthouse.
-- **Feeling:** the warmth of a handmade mechanical toy, with readable cause and effect and a satisfying final delivery.
-- **Primary action:** walk to a socket or lever, power its mechanism, and recover the core after securing a route.
-- **Visual focus:** the cream-and-orange courier and the miniature islands, framed by warm paper, brass, muted foliage, and soft clouds.
-- **Initial state:** a complete island overview, a visible parcel, and one start button. The first meaningful active state is carrying the core to the drawbridge socket.
-- **Desktop:** an isometric overview introduces the islands; play follows Pip beside the delivery route, with the full map one click away.
-- **Mobile:** the scene precedes the compact objective. Play defaults to a follow camera, with a full map available and large directional controls below the scene.
-- **Constraints:** no external asset requests, no autoplay audio, native pixel ratio up to 2, anisotropic sign textures, batched static geometry, keyboard access, and reduced nonessential motion.
+## The delivery
 
-## Play
+Press **Begin Delivery** or Enter at any point during the opening camera move. A red marker points to the next stop. Tap it to walk there, or explore the stone paths and wooden decks yourself. There is no countdown, penalty for detours or cost for returning to a checkpoint.
 
-Open `/experiences/courier` in the development portal. Production assets and routes support the `/threejs-x-space/` base path.
-
-| Input | Action |
+| Control | Effect |
 | --- | --- |
-| Click or tap a reachable walkway | Automatically walk there |
-| WASD or arrow keys | Move one tile; hold to keep walking |
-| Touch direction pad | Move in the displayed isometric direction |
-| E or the action button | Use the nearest available socket or lever |
-| Secondary action below the main button | Recover a core or ride the lift back down |
-| Escape or the pause button | Pause / resume |
-| Island map / Follow Pip | Change camera composition |
-| Return to checkpoint | Recover both Pip and the core at a safe milestone |
+| WASD, arrows or the touch pad | Walk one step or hold to keep moving. The directions stay fixed relative to the islands. |
+| Click or tap a path or stamp | Walk the shortest open route. A new destination replaces the rest of the route. |
+| E or the highlighted action | Pick up the core, power a socket, pull a lever or use a machine. Tapping a nearby fitting also works. |
+| Q or the second action | Take back the core or ride the lift down when that choice is available. |
+| M or the map button | See the whole route. Drag to orbit, pinch or scroll to zoom, then use **Follow Pip** to return. |
+| P or **Photo mode** in the pause menu | Hide the interface and stop the delivery clock. Drag and zoom to frame a photograph. Press 0 to reset the lens. Tap, press P or press Esc to leave. During a close-up or the ending, the action freezes at the current frame. The camera button is also available on the receipt. |
+| Esc or the pause button | Close the map, pause or resume. The pause menu also offers graphics, motion, checkpoint and restart controls. |
+| F or the full-screen button | Toggle full screen in browsers that support it. |
+| Stamp counter | Open the souvenir album. Closing it resumes the journey. |
 
-The controls always refer to the fixed island axes: north appears toward the upper right; east appears toward the lower right. Canvas taps preserve normal vertical touch scrolling. The scene can be played silently; the sound button enables original synthesized chimes.
+Sound starts only when you enable it. The wind, chimes, footfalls, winch, lift, gears and ship's horn are synthesized locally. Every step of the puzzle has visual feedback. The initial motion setting follows the operating system. **Reduce motion** still shows the essential moves and transfers, holds the weather still and goes straight to the receipt on delivery.
 
-There is no countdown, combat, or penalty for exploring. Walkway boundaries prevent falls, and inaccessible platforms cannot be reached by clicking through a gap. Three optional sky-mail stamps reward detours. The completion receipt records elapsed playing time, steps, stamps, and checkpoint returns. The best completed run is stored locally, prioritizing stamp count and then time. Storage is optional and never required to play.
+<details>
+<summary>Route and mechanism spoilers</summary>
 
-## The three mechanisms
+1. **Sky Post Office.** Take the core from under its glass bell. Power the drawbridge, cross to the Wind Garden, pull the far lever and walk back to collect the core. Removing it early winds the bridge up again.
+2. **Wind Garden.** Power the lift. Stand on the round platform to ride it. Take the core at the top. The lift holds its height and can be powered again for a visit downstairs.
+3. **Clockwork Observatory.** Power the turnbridge and move it two notches from its parked position. Cross the aligned deck, lock it on the far bank and go back for the core. Disconnecting an unlocked bridge parks the span. Reconnecting restores its selected notch.
+4. **Lighthouse.** Carry the core back across the secured bridge and insert it at the tower door. Watch for the ship's signal and Pip's reply. Skip with the on-screen control, Space or Esc. The receipt offers a replay and a new delivery.
 
-1. **Drawbridge:** leave the core in the dock socket, cross the powered bridge, lock the opposite lever, and return for the core.
-2. **Garden lift:** power the platform, step aboard, and ride up. It holds its height after the core is removed. Reinsert the core to return to the garden if desired.
-3. **Turnbridge:** power the terrace socket and rotate the bridge around its anchored end until it reaches the far landing. Cross, lock the lever, and bring the core back to the lighthouse.
+The three optional stamps are **First Dispatch**, **Windflower** and **North Star**. All three remain collectible until the last handoff. Returning to a checkpoint keeps the stamps and restores the route, courier and cargo together. A new delivery clears the current run.
 
-Only one machine can hold the core. A powered bridge retracts or disconnects when the core is removed unless its lever has been locked. Checkpoints preserve collected stamps and restore a reachable core. Reloading starts a new adventure; only the best-run receipt persists.
+</details>
 
-## Implementation
+The receipt shows playing time, steps and stamps. The best result ranks stamp count first, then time. Only that record persists in `clockwork-courier.best.v1`. Play also works with storage disabled.
 
-- `src/game.ts` owns the deterministic rules, topology, pathfinding, objectives, and recovery states. It is independent of rendering.
-- `src/world.ts` builds and batches original toy architecture and materials. Unwalkable scenery matches the navigation grid.
-- `src/scene.tsx` loads the Blender courier and animates its limbs, cameras, mechanisms, collectible stamps, and lighthouse.
-- `src/index.tsx` owns input, accessible interface state, optional audio, pause behavior, and best-run storage.
-- The portal uses a lightweight SVG postcard; it does not load the game or its model until the route is opened.
+## How it works
 
-## Original assets
+- [Rules](src/game.ts) own the two logical heights, legal moves, breadth-first search, single core location, locks and four recovery points. [Journey](src/journey.ts) stages a permitted action, holds off further input during the mechanism's travel and commits the result once. A pause freezes the pending action.
+- [Layout](src/art/layout.ts) maps those cells to four different elevations. [Picking](src/render/picking.ts), the moving mechanisms and the courier use the same landing coordinates. The two long sloping spans preserve the original step count.
+- [React Three Fiber](src/scene.tsx) owns the canvas and frame loop. [The world](src/world.ts) loads the three Blender exports, assembles the [yards](src/art/islands.ts) and [machines](src/art/machines.ts), and advances [Pip's joints](src/art/pip.ts) and the single moving cargo object.
+- [Camera direction](src/render/camera.ts) covers the arrival, follow view, handoffs, map, photo mode and 18-second ending. The [lighting and film pipeline](src/render/film.ts) combines baked diffuse transport, dynamic lights, volumetric clouds, contact shading, exposure and lens effects.
+- [Interface](src/index.tsx) handles keyboard and touch input, focus changes, retries, optional storage and [sound](src/sound.ts). A WebGL context loss pauses active play. **Try again** can rebuild the set and resume the delivery.
 
-The courier is an original Blender model exported to `src/assets/courier.glb` (approximately 350 KiB). Its head and limbs are named articulating parts. No remote model, texture, HDRI, font, or audio asset is needed. The islands, signs, material grain, preview illustration, and sounds are original code-generated work covered by the repository's MIT license.
+**Adaptive** adjusts internal resolution, shadow detail, distant activity, cloud sampling and post-processing. **High detail** favors close-ups and **Performance** reduces the work per frame. The courier and all interactive parts stay present at every setting. The [Portal cover](../../apps/portal/public/clockwork-courier.webp) is a single photograph taken in the running game.
 
-`tools/build_courier.py` is the reproducible Blender source. It creates a separate temporary scene, exports only that scene, and restores the previous scene. From this package directory, with Blender on your PATH:
+## Rebuild and review
 
-```sh
-COURIER_OUTPUT="$PWD/src/assets/courier.glb" blender --background --python tools/build_courier.py
-```
+- [Art direction and scale](docs/art-direction.md)
+- [Complete remaster request in English](docs/remaster-prompt.md)
+- [Asset register, distribution and typeface licenses](ASSETS.md)
+- [Blender sources, exports and texture bakes](docs/blender/README.md)
+- [Original reconstruction guide](docs/recreating-the-game.md) and [original recreation prompt](docs/recreation-prompt.md) preserve the first version's workflow.
 
-The source uses Blender node types rather than localized display names. Large `.blend` files and intermediate renders are not needed in the repository.
-
-## Recreate the experience
-
-- [Recreation guide](docs/recreating-the-game.md): the Blender MCP and CLI asset workflows, game architecture, implementation stages, review lessons, and validation steps.
-- [Copyable recreation prompt](docs/recreation-prompt.md): a staged implementation brief for rebuilding the game with a coding assistant.
-
-The checked-in Blender script reproduces the procedural model design. A fresh AI-assisted rebuild can follow the same workflow without producing identical geometry or pixels.
-
-## Validation
+Run the checks from the workspace root.
 
 ```sh
 pnpm --filter @threejs-x-space/experience-courier test
@@ -76,6 +63,4 @@ pnpm lint
 pnpm typecheck
 ```
 
-The rule tests run on Node.js 22.6 or newer with type stripping. They cover a full three-stamp delivery, invalid movement and interactions, power removal, turnbridge orientation, lift occupancy, every checkpoint, pause, and stamp deduplication.
-
-Browser review must include a desktop viewport and `390 × 844` mobile: ready, walking, carrying, each mechanism, pause / resume, recovery, completion / replay, reduced motion, loading failure, and portal navigation. Inspect console output and check that the production base path serves the GLB correctly.
+The tests cover reachable puzzle states, a complete delivery, interrupted actions, sloped foot contacts, gear and cable travel, the single cargo handoff and scenery clearance. For a visual review, also complete the route in a browser on desktop and at 390 × 844. Try both unlocked crossings, a return trip on the lift, the secondary action, every checkpoint, alternate camera modes, an interrupted load, reduced motion and a replay. Check the [production base path](../../README.md) and the Portal cover separately.

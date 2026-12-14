@@ -1,4 +1,5 @@
 {
   "extends": "@threejs-x-space/config-typescript/vite-app.json",
+  "compilerOptions": { "rewriteRelativeImportExtensions": true },
   "include": ["src", "vite.config.ts"]
 }

@@ -1356,6 +1356,7 @@ button:focus-visible {
   }
 }
 
+.courier-preview,
 .cube-preview,
 .after-rain-preview {
   display: block;
@@ -1367,7 +1368,45 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
+  .courier-preview,
   .cube-preview,
   .after-rain-preview { height: 105vw; }
+  .courier-preview { object-position: 43% center; }
   .cube-preview { object-position: 54% center; }
+}
+
+/* The postal route owns the whole viewport. Keep the portal link accessible
+   on the cover, pause menu and receipt, outside the player's field of view. */
+.portal-shell:has(.courier) .portal-nav {
+  position: absolute;
+  top: max(env(safe-area-inset-top), clamp(14px, 3.4vh, 36px));
+  left: max(env(safe-area-inset-left), clamp(16px, 2.5vw, 54px));
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.portal-shell:has(.courier) .portal-nav > :not(.portal-nav__back),
+.portal-shell:has(.courier--playing, .courier--photo, .courier--film) .portal-nav {
+  display: none;
+}
+.portal-shell:has(.courier) .portal-nav__back {
+  min-height: 42px;
+  padding: 0 14px;
+  gap: 9px;
+  border: 1px solid rgb(255 238 196 / 30%);
+  border-radius: 40px;
+  background: rgb(22 31 40 / 65%);
+  color: #fff5dd;
+  font: 600 12px/1 "Courier Sans", sans-serif;
+  letter-spacing: .01em;
+  text-decoration: none;
+  text-transform: none;
+  backdrop-filter: blur(10px);
+}
+.portal-shell:has(.courier) .portal-nav__back span { font-size: 18px; }
+.portal-shell:has(.courier) .portal-nav__back:hover { background: #172630; }
+@media (max-width: 640px), (max-height: 620px) {
+  .portal-shell:has(.courier) .portal-nav { top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); }
+  .portal-shell:has(.courier) .portal-nav__back { min-height: 40px; padding: 0 12px; font-size: 11px; }
 }

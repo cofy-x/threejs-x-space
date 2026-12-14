@@ -172,62 +172,35 @@ export function commands(s: Game): Command[] {
 }
 export function objective(s: Game): [string, string, number] {
   if (s.phase === "won")
-    return [
-      "A light in the clouds.",
-      "Special delivery, beautifully delivered.",
-      4,
-    ];
-  if (!s.bridgeLocked)
-    return [
-      "Cross the drawbridge",
-      s.core === "ground"
-        ? "Find the amber core at the post office."
-        : s.core === "bridge"
-          ? "Cross the bridge and pull the brass locking lever."
-          : "Carry the core to the amber socket by the gap.",
-      0,
-    ];
+    return ["The way home", "The mailship has found the light.", 4];
+  if (!s.bridgeLocked) {
+    if (s.core === "ground")
+      return ["Collect the core", "Look for the light by the post office.", 0];
+    if (s.core === "bridge")
+      return ["Secure the drawbridge", "Cross over and pull the far lever.", 0];
+    return ["Power the drawbridge", "Place the core in the brass socket.", 0];
+  }
   if (s.core === "bridge")
-    return [
-      "Bring your energy with you",
-      "The bridge is locked. Go back and retrieve the core.",
-      0,
-    ];
-  if (!s.liftHigh)
-    return [
-      "Catch a lift",
-      s.core === "lift"
-        ? "Step onto the round lift, then ride to the terrace."
-        : "Take the core to the round lift at the back of the garden.",
-      1,
-    ];
+    return ["Retrieve the core", "The bridge is secure. Head back across.", 0];
+  if (!s.liftHigh) {
+    if (s.core === "lift")
+      return equal(s.player, STATIONS.lift)
+        ? ["Ride the lift", "Take the platform up to the observatory.", 1]
+        : ["Board the lift", "Step onto the round wooden platform.", 1];
+    return ["Power the garden lift", "Follow the garden path to the lift.", 1];
+  }
   if (s.core === "lift")
-    return [
-      "Next stop: the terrace",
-      "Take the core out of the lift. The platform stays here.",
-      1,
-    ];
-  if (!s.turnLocked)
-    return [
-      "Find the right direction",
-      s.core === "turntable"
-        ? s.turn === 2
-          ? "The bridge is aligned. Cross over and lock it."
-          : "Rotate the powered bridge until it points to the lighthouse."
-        : "Power the terrace socket to turn the last bridge.",
-      2,
-    ];
+    return ["Take back the core", "The lift is latched at the top.", 1];
+  if (!s.turnLocked) {
+    if (s.core !== "turntable")
+      return ["Power the turnbridge", "Find the socket by the brass track.", 2];
+    if (s.turn !== 2)
+      return ["Align the turnbridge", "Turn the deck toward the lighthouse.", 2];
+    return ["Lock the turnbridge", "Pull the lever on the far side.", 2];
+  }
   if (s.core === "turntable")
-    return [
-      "One last trip back",
-      "Retrieve the core. The turnbridge will stay locked.",
-      2,
-    ];
-  return [
-    "Deliver a little daylight",
-    "Bring the core to the lighthouse socket.",
-    3,
-  ];
+    return ["Retrieve the core", "Cross back to the observatory socket.", 2];
+  return ["Light the lighthouse", "Deliver the core at the foot of the tower.", 3];
 }
 export type Action =
   | { type: "start" | "pause" | "reset" | "recover" | "tick" }
@@ -356,7 +329,7 @@ export function reducer(s: Game, action: Action): Game {
         message:
           (s.turn + 1) % 4 === 2
             ? "Perfect alignment! Cross the bridge and secure the lever."
-            : "Not aligned yet. Turn it another quarter.",
+            : "Not aligned yet. Turn it one more notch.",
       };
     case "take-turn":
       return {
