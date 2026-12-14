@@ -1,57 +1,66 @@
-# Octo's Cube
+# 06 · Octo's Cube
 
-Eight arms. One obsession. Meet Octo, a curious coral octopus working a colorful cube beneath the surface of a quiet underwater studio.
+At the mouth of a limestone den, a wild octopus has found a puzzle cube. Follow its gaze, slow down a turn and move close enough to see how the suckers stay attached.
+
+[Original request in English](docs/original-prompt.md) · [Asset sources and licenses](ASSETS.md) · [Blender authoring](docs/blender/README.md) · [Building the reef](docs/reef.md)
+
+[![An octopus turning the upper layer under shafts of sunlight](../../apps/portal/public/octos-cube.webp)](https://cofy-x.github.io/threejs-x-space/experiences/cube)
 
 ## Experience brief
 
-- **Premise:** watch an original octopus perform a deterministic cube solution with coordinated tentacles and individually visible layer turns.
-- **Feeling:** the strange elegance of a living ocean creature, absorbed in a surprisingly familiar puzzle.
-- **Primary action:** play the solve, pause on a turn, scrub through the sequence, or request a fresh scramble; the cube, tentacles, and move display share one timeline.
-- **Visual focus:** a coral-orange mantle, gold eyes, and graceful curling arms surround a bright cube. Violet undersides and rows of suction cups reward close inspection. A deep navy studio, warm cream typography, and muted aqua accents keep the subject clear.
-- **Initial state:** a scrambled cube, a complete portrait, and an obvious playback action. During a solve, four tentacles support Octo while four handle and turn the cube. Completion leaves the solved cube available for inspection and replay.
-- **Desktop:** the creature occupies the main stage, supported by concise move information and a playback strip. A close-up camera brings the tentacles and cube forward; a studio camera restores the entire silhouette.
-- **Mobile:** the portrait appears first, followed by large playback controls and supporting information. The composition preserves normal vertical scrolling.
-- **Constraints:** local optimized assets, an intentional pixel-ratio cap, no autoplay audio, keyboard-accessible HTML controls, and reduced nonessential motion for reduced-motion preferences.
+The first view should feel like a diver's quiet discovery. A low, oblique camera looks past foreground rubble, with the near amber eye, a pair of curling arms and the cube against open water. On a phone the camera moves toward the front and keeps the eyes and puzzle together in a narrower frame.
 
-## Model and motion direction
-
-Octo's form is organic throughout: a continuous mantle, soft folds around expressive eyes, gently tapered tentacles, and finely detailed skin. The material combines coral-orange skin with a violet underside; gold irises and dark pupils create a readable gaze. Fine surface variation adds detail without obscuring the larger silhouette.
-
-The eight-arm composition has two clear jobs. Four supporting arms curl around the studio platform and establish weight. Four working arms cradle, steady, and turn the cube, passing the contact role between them as the move changes. Curved surfaces preserve a soft, continuous tentacle shape throughout the choreography, and repeated suction cups make the underside readable from close views.
-
-High-resolution viewing should reveal surface detail, rounded cube edges, and individual suction cups. Scene lighting and material contrast provide depth while keeping the puzzle legible. The image capture control exports a 4K studio image.
+Octo breathes and watches a scrambled cube until the viewer starts the solve. Follow the eye to the next layer, then watch one arm seat two rows of suckers while the others take the load. The puzzle lifts, a layer turns and the arms ease it back down. After the last turn Octo tilts the solved cube, touches it and rests.
 
 ## Explore
 
-Open `/experiences/cube` in the development portal. The route and model assets support the production `/threejs-x-space/` base path.
+Run `pnpm dev` at the repository root and open [the local experience](http://localhost:5173/experiences/cube). The production route is `/threejs-x-space/experiences/cube`. Blender and Python are only needed to rebuild the assets.
 
-| Control | Action |
-| --- | --- |
-| Play / Pause | Start, pause, or resume the current solve |
-| Timeline | Inspect an earlier or later point in the solution |
-| Previous / Next move | Move between individual turns |
-| Speed | Change playback speed |
-| Close-up / Studio | Change the camera composition |
-| New scramble | Generate another deterministic scramble and its solution |
-| Replay | Return to the current scramble and watch again |
-| Save 4K image | Export the current studio view as a high-resolution PNG |
+| Control | Action | Keyboard |
+| --- | --- | --- |
+| Play or pause | Start the current solve or hold the exact pose | Space |
+| Previous and next | Return to the start of a turn or step to the next one | Left and right arrows |
+| Timeline | Drag or tap to pause at any point, including mid-turn | Home and End jump to the ends |
+| Playback speed | Choose 0.25×, 0.5×, 1×, 1.5× or 2× | Tab to the menu and activate a speed |
+| Replay | Play the same scramble from the beginning | Home, then Space |
+| Shuffle | Prepare a fresh, repeatable 18-move scramble | Activate New scramble |
+| Moves | Inspect the net, read the notation or choose any move to jump to its start | Escape closes the panel |
+| Habitat, Macro, Cinematic | Return to the den, inspect a grip or follow the camera through the solve | 1, 2, 3 |
+| Free observation | Drag to orbit, then use the wheel or pinch to zoom | A, D, W, S and + or − |
+| Reset camera | Return to the Habitat composition | R |
+| Full screen | Use the browser's full-screen API where available | F |
+| 4K | Download a clean PNG at the current aspect ratio with a 3840-pixel long edge | Activate Save 4K image |
 
-The choreography is a deterministic inverse-scramble replay: each scramble is a sequence of legal layer turns, and its solution applies their inverses in reverse order. It preserves real cube state through the animation. It is not an arbitrary-state solving algorithm, reinforcement-learning policy, or contact-physics simulation.
+Space activates a focused button or disclosure. On the timeline, arrow keys adjust the range directly and Space still toggles playback. Once the final inspection begins, Next stops advancing. Use End to jump to the resting pose.
 
-## Implementation
+Idle controls fade and return on movement, touch or keyboard input. A hidden tab pauses playback. Reduced motion suppresses idle animation and drift, cuts directly between lenses and holds a fixed Cinematic viewpoint while keeping the requested puzzle movements available.
 
-- `src/cube-state.ts` owns the cube's discrete state, legal moves, seeded scramble generation, and inverse solution independently of rendering.
-- `src/scene.tsx` loads the Blender octopus, renders the underwater studio, and coordinates animated curved tentacles with the cube's layer turns.
-- `src/index.tsx` owns playback, timeline controls, camera selection, image capture, loading, and accessible interface state.
-- The portal uses an original lightweight SVG octopus portrait. It does not load Three.js or the character model before the experience route is opened.
+## How a turn works
 
-## Original assets
+- [Cube state](src/cube-state.ts) applies legal moves to 27 cubies. The opening seed is `14539`. Shuffle advances the seed. The solution reverses the known scramble and inverts each move. An arbitrary cube supplied from outside would need a separate solver.
+- [Playback](src/playback.ts) keeps the solve time, speed and scramble together for the controls, scene and image export. Idle motion has a separate clock. Pause freezes both clocks during a solve. Seeking and replaying reset the idle offset.
+- [Timeline](src/timeline.ts) samples a 2.8-second stroke at any time. The first third establishes the grip. From 33% to 73% the layer and pads rotate together. The remaining time releases the grip. The final inspection takes 4.6 seconds, for a 55-second sequence at 1×.
+- [Puzzle](src/puzzle.ts) caches exact snapshots. The selected nine blocks and their labels rotate from one snapshot to the next. The [net](src/cube-net.tsx) changes when the turn reaches its endpoint. The renderer can seek backwards without accumulating transforms.
+- [Arm rig](src/arm-rig.ts) assigns four arms to the seabed and four to the cube. A rotating six-sucker patch and the braces use the cube's current frame. The shafts bend around the stationary block and the swept layer. Arc-length redistribution, volume compensation and parallel transport keep bends and wrist rolls continuous.
+- [Arm surfaces](src/tentacles.ts) join the web to the sculpt and place 440 instanced suckers along the ventral channels. The two rows flatten progressively during attachment. Contact comes from geometric constraints and authored paths. Soft tissue, collision response and the displaced sand are approximations.
 
-Octo is an original Blender model exported to `src/assets/octo.glb`, with separate parts for character animation. The working tentacles use curved surfaces animated in Three.js. The cube, studio geometry, skin treatment, suction cups, and portal illustration are original procedural work covered by the repository's MIT license.
+## Image formation
 
-The [editable Blender source and authoring guide](docs/blender/README.md) preserve the character for later mesh and material adjustments. The compressed source packs its normal texture, and the generation script remains available for parameter-based rebuilds. No remote model, texture, HDRI, font, or audio asset is required.
+[Scene setup](src/scene.ts) loads local assets and renders a linear, half-float scene on WebGL 2 devices with floating-point color attachments. A [radiance probe](src/optics/light.ts) captures the lit den around the animal before the moving subjects enter. Its prefiltered rough reflections, warm sand irradiance, baked rock occlusion and short-range screen-space bounce approximate indirect lighting. The probe stays fixed during playback.
 
-## Validation
+[Caustics](src/optics/caustics.ts) refract sunlight through a moving wave field above a roughly five-meter water column. Projected ray density modulates the directional light on each surface before its physical material and shadow response. [Soft sun shadows and a moving height field](src/optics/shadows.ts) ground the arms on the sand. The labels also account for the nearby grip blocking indirect light.
+
+[Water transport](src/optics/volume.ts) samples light visibility through the shadow map, integrates shafts and attenuates color along the view ray. [The lens](src/optics/lens.ts) uses depth-dependent blur, a GPU exposure meter, filmic tone mapping and restrained grain and dispersion. [Suspended particles](src/optics/particles.ts) react to the current turn. The [camera](src/camera.ts) limits the orbit around the animal, raises the housing over nearby rocks and eases toward a requested preset.
+
+## Runtime and review
+
+The [Portal preview](../../apps/portal/src/components/cube-preview.tsx) loads one WebP. The scene loads on entry to the route. Desktop and touch layouts cap drawing-buffer area at 3.2 and 1.1 megapixels respectively. Sustained slow frames reduce resolution, and pausing restores the preferred detail. Small screens and coarse pointers use the lighter shelf, fewer arm and sucker polygons, a smaller shadow map and fewer optical samples.
+
+On desktop, the [render targets](src/optics/post.ts) use up to four samples per pixel when both color and depth support them. HDR remains available without multisampling. Devices without float color attachments use an eight-bit path with hemisphere fill. A missing model, lost WebGL context or shader failure shows a retry action.
+
+The 4K export samples the current pose, renders at the requested size and restores the previous buffer. If a device cannot allocate the full drawing buffer, the player reports the failed export. Device memory and texture limits still apply.
+
+Run the checks from the repository root.
 
 ```sh
 pnpm --filter @threejs-x-space/experience-cube test
@@ -60,4 +69,4 @@ pnpm lint
 pnpm typecheck
 ```
 
-Review the portal and experience in a representative desktop viewport and at `390 × 844` on mobile. Cover the initial scramble, playback, pause and resume, timeline scrubbing, move stepping, speed changes, camera changes, a new scramble, completion and replay, image capture, reduced motion, and loading or failure states. Inspect the eight-arm silhouette and suction cups in both camera views. Check console output, keyboard focus, overflow, and production-base-path asset loading.
+To review the production base path, run `pnpm --filter @threejs-x-space/portal preview --base /threejs-x-space/` after building. Open experiment 06 from the Portal. Check a full solve, a reverse seek, the solution net, a new scramble and an export. On desktop and at 390 × 844, check the opening silhouette, the upper turn near 1.58 seconds, the front turn near 7 seconds, a lower handoff and the final inspection. Also test a slow turn, a free orbit and a return to the preset.

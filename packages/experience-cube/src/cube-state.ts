@@ -204,7 +204,11 @@ export function cubeAtMove(
   return cubies;
 }
 
-function rotateNormal(normal: Coordinate, quaternion: Orientation): Coordinate {
+/** Map a sticker normal to a cube face after a completed turn. */
+export function rotateNormal(
+  normal: Coordinate,
+  quaternion: Orientation,
+): Coordinate {
   const [x, y, z] = normal;
   const [qx, qy, qz, qw] = quaternion;
   const tx = 2 * (qy * z - qz * y);

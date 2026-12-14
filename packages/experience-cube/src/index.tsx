@@ -1,523 +1,564 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CubeScene, MOVE_SECONDS, type Playback, type View } from "./scene";
-import {
-  cubeAtMove,
-  invertMoves,
-  isSolved,
-  makeScramble,
-  type Cubie,
-} from "./cube-state";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { VIEWS, type View } from "./camera";
+import { CubeNet } from "./cube-net";
+import { cubeAtMove, isSolved } from "./cube-state";
+import { Icon, type IconName } from "./icons";
+import { createPlayback, type PlaybackSnapshot } from "./playback";
+import { mountScene, type SceneControls } from "./scene";
+import { cueAt, MOVE_SECONDS } from "./timeline";
 import "./styles.css";
 
-const PALETTE = [
-  "#e75b46",
-  "#ef963b",
-  "#f2d363",
-  "#ece9db",
-  "#56b49c",
-  "#598ed7",
-];
-const FACES = [
-  {
-    name: "U",
-    normal: [0, 1, 0],
-    right: [1, 0, 0],
-    down: [0, 0, 1],
-    x: 3,
-    y: 0,
-  },
-  {
-    name: "L",
-    normal: [-1, 0, 0],
-    right: [0, 0, 1],
-    down: [0, -1, 0],
-    x: 0,
-    y: 3,
-  },
-  {
-    name: "F",
-    normal: [0, 0, 1],
-    right: [1, 0, 0],
-    down: [0, -1, 0],
-    x: 3,
-    y: 3,
-  },
-  {
-    name: "R",
-    normal: [1, 0, 0],
-    right: [0, 0, -1],
-    down: [0, -1, 0],
-    x: 6,
-    y: 3,
-  },
-  {
-    name: "B",
-    normal: [0, 0, -1],
-    right: [-1, 0, 0],
-    down: [0, -1, 0],
-    x: 9,
-    y: 3,
-  },
-  {
-    name: "D",
-    normal: [0, -1, 0],
-    right: [1, 0, 0],
-    down: [0, 0, -1],
-    x: 3,
-    y: 6,
-  },
-];
-function rotate(v: number[], q: number[]) {
-  const [x = 0, y = 0, z = 0] = v,
-    [qx = 0, qy = 0, qz = 0, qw = 1] = q;
-  const tx = 2 * (qy * z - qz * y),
-    ty = 2 * (qz * x - qx * z),
-    tz = 2 * (qx * y - qy * x);
-  return [
-    x + qw * tx + qy * tz - qz * ty,
-    y + qw * ty + qz * tx - qx * tz,
-    z + qw * tz + qx * ty - qy * tx,
-  ];
+function clock(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 }
-const dot = (a: number[], b: number[]) =>
-  a.reduce((sum, value, i) => sum + value * (b[i] ?? 0), 0);
-function CubeNet({ cubies }: { cubies: Cubie[] }) {
-  const squares = cubies.flatMap((c) =>
-    c.home.flatMap((value, axis) => {
-      if (!value) return [];
-      const normal = [0, 0, 0];
-      normal[axis] = value;
-      const world = rotate(normal, c.orientation);
-      const face = FACES.find((f) => dot(world, f.normal) > 0.99);
-      if (!face) return [];
-      const x = face.x + Math.round(dot(c.position, face.right)) + 1;
-      const y = face.y + Math.round(dot(c.position, face.down)) + 1;
-      return [
-        <rect
-          key={`${c.id}-${axis}`}
-          x={x * 10 + Math.floor(face.x / 3) * 3}
-          y={y * 10 + Math.floor(face.y / 3) * 3}
-          width="8"
-          height="8"
-          rx="1.5"
-          fill={PALETTE[axis * 2 + (value < 0 ? 1 : 0)]}
-        />,
-      ];
-    }),
-  );
-  return (
-    <svg
-      className="octo-net"
-      viewBox="-2 -2 133 99"
-      role="img"
-      aria-label="Unfolded cube colors at the last completed turn"
-    >
-      {squares}
-      {FACES.map((face) => (
-        <text
-          key={face.name}
-          x={(face.x + 1) * 10 + Math.floor(face.x / 3) * 3 + 4}
-          y={(face.y + 1) * 10 + Math.floor(face.y / 3) * 3 + 6.5}
-          textAnchor="middle"
-          fontSize="5"
-          fontWeight="700"
-          fill="#151617"
-        >
-          {face.name}
-        </text>
-      ))}
-    </svg>
-  );
-}
-function Glyph({
-  kind,
+
+function Tool({
+  name,
+  title,
+  action,
+  label,
+  disabled,
+  expanded,
+  className = "",
 }: {
-  kind:
-    | "play"
-    | "pause"
-    | "reset"
-    | "next"
-    | "back"
-    | "camera"
-    | "shuffle"
-    | "expand";
+  name: IconName;
+  title: string;
+  action: () => void;
+  label?: string;
+  disabled?: boolean;
+  expanded?: boolean;
+  className?: string;
 }) {
-  const paths = {
-    play: "m8 5 11 7-11 7Z",
-    pause: "M8 5v14M16 5v14",
-    reset: "M4 10a8 8 0 1 1 1 7M4 4v6h6",
-    next: "m8 6 7 6-7 6M18 6v12",
-    back: "m16 6-7 6 7 6M6 6v12",
-    camera: "M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
-    shuffle:
-      "M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 6-6m3-5 3-1h3m-4-4 4 4-4 4",
-    expand: "M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5",
-  };
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill={kind === "play" ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
+    <button
+      type="button"
+      aria-label={title}
+      aria-expanded={expanded}
+      title={title}
+      onClick={action}
+      disabled={disabled}
+      className={`octo-tool ${className}`}
     >
-      <path d={paths[kind]} />
-    </svg>
+      <Icon name={name} />
+      {label && <span>{label}</span>}
+    </button>
   );
 }
-export function CubeExperience() {
-  const [seed, setSeed] = useState(7);
-  const scramble = useMemo(() => makeScramble(seed, 18), [seed]);
-  const solution = useMemo(() => invertMoves(scramble), [scramble]);
-  const playback = useRef<Playback>({ time: 0, playing: false, speed: 1 });
-  const [time, setTime] = useState(0),
-    [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1),
-    [view, setView] = useState<View>("studio");
-  const [quality, setQuality] = useState(true),
-    [loaded, setLoaded] = useState(false);
-  const [captureStatus, setCaptureStatus] = useState("");
-  const capture = useRef<(() => void) | null>(null);
-  const [reduced, setReduced] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const total = solution.length * MOVE_SECONDS,
-    completed = Math.min(solution.length, Math.floor(time / MOVE_SECONDS));
+
+function Solution({
+  player,
+  seek,
+  close,
+}: {
+  player: PlaybackSnapshot;
+  seek: (time: number) => void;
+  close: () => void;
+}) {
+  const { scramble, solution, time } = player;
+  const { completed, index } = cueAt(time, solution.length);
   const cubies = useMemo(
     () => cubeAtMove(scramble, solution, completed),
     [scramble, solution, completed],
   );
   const solved = completed === solution.length && isSolved(cubies);
-  const phase = solved
-    ? "Six faces. A quiet little triumph."
-    : !playing
-      ? time > 0
-        ? "Taking a little breather."
-        : "A little curiosity goes a long way."
-      : (time / MOVE_SECONDS) % 1 < 0.18
-        ? "Finding the perfect grip."
-        : (time / MOVE_SECONDS) % 1 < 0.82
-          ? "One thoughtful turn at a time."
-          : "A gentle grip. A precise turn.";
+  return (
+    <aside className="octo-solution" aria-label="Solution details">
+      <div className="octo-row">
+        <h2>Solution</h2>
+        <Tool name="close" title="Close solution" action={close} />
+      </div>
+      <CubeNet cubies={cubies} />
+      <div className="octo-row octo-step">
+        <span>{solved ? "Cube solved" : `Move ${index + 1} of ${solution.length}`}</span>
+        {solved ? <Icon name="check" /> : <b>{solution[index]?.notation}</b>}
+      </div>
+      <div className="octo-moves">
+        {solution.map((move, i) => (
+          <button
+            type="button"
+            key={i}
+            onClick={() => seek(i * MOVE_SECONDS)}
+            aria-label={`Go to move ${i + 1}, ${move.notation}`}
+            aria-current={index === i ? "step" : undefined}
+            className={i < completed ? "is-done" : ""}
+          >
+            {move.notation}
+          </button>
+        ))}
+      </div>
+      <p>
+        Each scramble uses a seed. Octo undoes the turns in reverse order. The diagram updates after
+        each turn.
+      </p>
+      <details>
+        <summary>Reading the moves</summary>
+        <p>
+          U and D turn the top and bottom faces. L and R turn left and right. F and B turn front and
+          back. Look straight at the named face to read the direction.
+        </p>
+        <p>
+          R turns clockwise, R′ turns counterclockwise and R2 makes a half turn. Choose a move to
+          inspect its starting position.
+        </p>
+      </details>
+    </aside>
+  );
+}
+
+const motionQuery = "(prefers-reduced-motion: reduce)";
+
+export function CubeExperience() {
+  const [player] = useState(() => createPlayback(matchMedia(motionQuery).matches));
+  const [snapshot, setSnapshot] = useState(player.snapshot);
+  const { time, playing, speed, solution, total } = snapshot;
+  const stage = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const api = useRef<SceneControls | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
+  const [view, setView] = useState<View>("Habitat");
+  const [free, setFree] = useState(false);
+  const [panel, setPanel] = useState<"speed" | "moves" | null>(null);
+  const [full, setFull] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState("");
+  const [shuffleCount, setShuffleCount] = useState(0);
+  const panelButton = useRef<HTMLDivElement>(null);
+  const timer = useRef<number>(0);
+  const activePointers = useRef(new Set<number>());
+
+  const wake = useCallback(() => {
+    // Restore hit testing during pointermove itself. A busy GPU can delay
+    // a React render until after the next pointerdown has hit the canvas.
+    const element = stage.current;
+    if (!element) return;
+    if (element.dataset.visible !== "true") element.dataset.visible = "true";
+    clearTimeout(timer.current);
+    if (!activePointers.current.size) {
+      timer.current = window.setTimeout(() => {
+        element.dataset.visible = "false";
+      }, 4200);
+    }
+  }, []);
+  const sync = useCallback(() => {
+    setSnapshot(player.snapshot());
+  }, [player]);
+
   useEffect(() => {
-    const tick = setInterval(() => {
-      setTime(playback.current.time);
-      setPlaying(playback.current.playing);
-    }, 90);
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReduced(media.matches);
+    const media = matchMedia(motionQuery);
+    // A press can last longer than the idle timeout, especially when
+    // scrubbing slowly. Keep the target alive until release outside it too.
+    const held = activePointers.current;
+    const release = (event: PointerEvent) => {
+      if (held.delete(event.pointerId)) wake();
+    };
+    const blur = () => {
+      held.clear();
+      wake();
+    };
+    const motion = () => {
+      player.reduced = media.matches;
+    };
     const hidden = () => {
       if (document.hidden) {
-        playback.current.playing = false;
-        setPlaying(false);
+        player.pause();
+        sync();
       }
     };
-    media.addEventListener("change", change);
+    const resize = () => setFull(document.fullscreenElement === stage.current);
+    media.addEventListener("change", motion);
     document.addEventListener("visibilitychange", hidden);
+    document.addEventListener("fullscreenchange", resize);
+    document.addEventListener("focusin", wake);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", blur);
     return () => {
-      clearInterval(tick);
-      media.removeEventListener("change", change);
+      clearTimeout(timer.current);
+      window.removeEventListener("blur", blur);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("pointerup", release);
+      document.removeEventListener("focusin", wake);
+      document.removeEventListener("fullscreenchange", resize);
       document.removeEventListener("visibilitychange", hidden);
+      media.removeEventListener("change", motion);
     };
+  }, [player, sync, wake]);
+
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const unmount = mountScene(element, player, {
+      progress: sync,
+      ready(controls) {
+        api.current = controls;
+        setReady(true);
+        wake();
+      },
+      free() {
+        setFree(true);
+      },
+      failure(message) {
+        setError(message);
+        setReady(false);
+        api.current = null;
+        setPanel(null);
+        sync();
+      },
+    });
+    return () => {
+      api.current = null;
+      unmount();
+    };
+  }, [player, sync, wake, attempt]);
+
+  useEffect(() => {
+    if (!status) return;
+    wake();
+    const id = window.setTimeout(() => setStatus(""), 2300);
+    return () => clearTimeout(id);
+  }, [status, shuffleCount, wake]);
+
+  const seek = useCallback(
+    (value: number) => {
+      player.seek(value);
+      sync();
+    },
+    [player, sync],
+  );
+  const toggle = useCallback(() => {
+    player.toggle();
+    sync();
+  }, [player, sync]);
+  const step = useCallback(
+    (direction: 1 | -1) => {
+      player.step(direction);
+      sync();
+    },
+    [player, sync],
+  );
+  function replay() {
+    player.replay();
+    sync();
+  }
+  function shuffle() {
+    player.shuffle();
+    sync();
+    setShuffleCount((count) => count + 1);
+    setStatus("New scramble");
+  }
+  const choose = useCallback((next: View) => {
+    setView(next);
+    setFree(false);
+    api.current?.setView(next);
   }, []);
-  const ready = useCallback(() => setLoaded(true), []);
-  const seek = (value: number) => {
-    playback.current.time = Math.max(0, Math.min(total, value));
-    playback.current.playing = false;
-    setPlaying(false);
-    setTime(playback.current.time);
-  };
-  const toggle = () => {
-    if (solved) playback.current.time = 0;
-    playback.current.playing = !playback.current.playing;
-    setPlaying(playback.current.playing);
-  };
-  const shuffle = () => {
-    seek(0);
-    setSeed((value) => value + 1);
-  };
-  const save = () => {
+  async function capture() {
+    const controls = api.current;
+    if (!controls || saving) return;
+    setSaving(true);
     try {
-      capture.current?.();
-      setCaptureStatus("4K image saved");
+      const blob = await controls.capture();
+      if (api.current !== controls) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `octos-cube-${free ? "orbit" : view.toLowerCase()}-4k.png`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      setStatus("4K image saved");
     } catch {
-      setCaptureStatus("Could not save image. Please try again.");
+      if (api.current === controls) setStatus("Could not export the 4K image.");
+    } finally {
+      setSaving(false);
     }
-  };
+  }
+  const fullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await stage.current?.requestFullscreen();
+      else setFull((value) => !value);
+    } catch {
+      setStatus("Full screen is unavailable.");
+    }
+  }, []);
+  const closePanel = useCallback(() => {
+    setPanel(null);
+    panelButton.current
+      ?.querySelector<HTMLElement>('[aria-expanded="true"]')
+      ?.focus({ preventScroll: true });
+    wake();
+  }, [wake]);
+
+  useEffect(() => {
+    function keyboard(event: KeyboardEvent) {
+      wake();
+      if (event.key === "Escape") {
+        if (panel) closePanel();
+        else if (full && !document.fullscreenElement) setFull(false);
+        return;
+      }
+      if (!ready || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      // Scrubbing leaves focus on the range. Keep native stepping and
+      // endpoint keys while allowing playback and camera shortcuts.
+      if (
+        event.target instanceof HTMLInputElement &&
+        ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+      )
+        return;
+      if (event.repeat && (event.key === " " || event.key.toLowerCase() === "f")) {
+        event.preventDefault();
+        return;
+      }
+      if (
+        event.key === " " &&
+        event.target instanceof HTMLElement &&
+        event.target.closest("button,summary")
+      )
+        return;
+      switch (event.key.toLowerCase()) {
+        case " ":
+          toggle();
+          break;
+        case "arrowleft":
+          step(-1);
+          break;
+        case "arrowright":
+          step(1);
+          break;
+        case "home":
+          seek(0);
+          break;
+        case "end":
+          seek(total);
+          break;
+        case "f":
+          void fullscreen();
+          break;
+        case "r":
+          choose("Habitat");
+          break;
+        case "1":
+          choose("Habitat");
+          break;
+        case "2":
+          choose("Macro");
+          break;
+        case "3":
+          choose("Cinematic");
+          break;
+        case "a":
+          api.current?.orbit(-0.09, 0);
+          break;
+        case "d":
+          api.current?.orbit(0.09, 0);
+          break;
+        case "w":
+          api.current?.orbit(0, 0.05);
+          break;
+        case "s":
+          api.current?.orbit(0, -0.05);
+          break;
+        case "+":
+        case "=":
+          api.current?.orbit(0, 0, 0.9);
+          break;
+        case "-":
+          api.current?.orbit(0, 0, 1.1);
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    }
+    document.addEventListener("keydown", keyboard);
+    return () => document.removeEventListener("keydown", keyboard);
+  }, [choose, closePanel, full, fullscreen, panel, ready, seek, step, toggle, total, wake]);
+
   return (
-    <section className="octo" aria-label="Octo's Cube interactive experience">
-      <header className="octo-header">
-        <div className="octo-wordmark">
-          <span className="octo-mark" aria-hidden="true">
-            o.
-          </span>
-          <div>
-            <h1>Octo’s Cube</h1>
-            <p>A STUDY IN NATURAL INTELLIGENCE</p>
-          </div>
-        </div>
-        <div className="octo-header-right">
-          <span className="octo-edition">
-            THE UNDERWATER OBSERVATORY <b>NO. 006</b>
-          </span>
-          <button
-            className="octo-icon"
-            onClick={save}
-            disabled={!loaded}
-            aria-label="Save 4K image"
-            title="Save a 4K image"
-          >
-            <Glyph kind="camera" />
-          </button>
-        </div>
-      </header>
-      <div className="octo-main">
-        <div className="octo-stage">
-          <div className="octo-stage-copy">
-            <p className="octo-eyebrow">CURIOSITY BENEATH THE SURFACE.</p>
-            <h2>
-              Eight arms.
-              <br />
-              <em>One obsession.</em>
-            </h2>
-            <p>
-              Meet Octo. A curious mind.
-              <br />A wonderfully colorful challenge.
-            </p>
-          </div>
-          <div
-            className="octo-canvas"
-            aria-label="A coral octopus using coordinated tentacles to hold and solve a colorful 3D cube"
-          >
-            <CubeScene
-              playback={playback}
-              scramble={scramble}
-              solution={solution}
-              view={view}
-              quality={quality}
-              reduced={reduced}
-              onReady={ready}
-              capture={capture}
-            />
-          </div>
-          {!loaded && (
-            <div className="octo-loading" role="status">
-              <i />A little life beneath the surface…
-            </div>
+    <section
+      className="octo"
+      ref={stage}
+      aria-label="Octo's Cube"
+      data-full={full}
+      data-pinned={panel || !ready || saving ? "" : undefined}
+      onPointerMove={wake}
+      onPointerDown={(event) => {
+        activePointers.current.add(event.pointerId);
+        wake();
+      }}
+      onWheel={wake}
+    >
+      <canvas
+        className="octo-canvas"
+        key={attempt}
+        ref={canvas}
+        aria-label="A wild octopus reaches from a shallow reef den to solve a colorful cube. Drag to orbit and scroll or pinch to zoom."
+        onPointerDown={() => setPanel(null)}
+      />
+      {!ready && (
+        <div className="octo-loading" role={error ? "alert" : "status"}>
+          {error ? (
+            <>
+              <p>{error}</p>
+              <button
+                onClick={() => {
+                  setError("");
+                  choose("Habitat");
+                  setAttempt((value) => value + 1);
+                }}
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            <>
+              <i aria-hidden="true" />
+              Loading the reef
+            </>
           )}
-          <div className="octo-stage-caption">
-            <span className={`octo-dot ${playing ? "is-live" : ""}`} />
-            <span>
-              {solved
-                ? "A LITTLE TRIUMPH"
-                : playing
-                  ? "CURIOSITY IN MOTION"
-                  : "READY WHEN YOU ARE"}
-            </span>
-          </div>
-          <div className="octo-view-tools">
-            <div className="octo-segment" aria-label="Camera view">
-              {(["studio", "closeup"] as const).map((value) => (
+        </div>
+      )}
+      <header className="octo-header octo-chrome">
+        <h1>Octo’s Cube</h1>
+        {ready && (
+          <div className="octo-lenses">
+            <div className="octo-switch" role="group" aria-label="Camera view">
+              {VIEWS.map((name) => (
                 <button
-                  key={value}
-                  aria-pressed={
-                    view === value || (value === "studio" && view === "reset")
-                  }
-                  onClick={() => setView(value)}
+                  type="button"
+                  key={name}
+                  aria-pressed={!free && view === name}
+                  onClick={() => choose(name)}
                 >
-                  {value === "studio" ? "Studio" : "Close-up"}
+                  <Icon name={name} />
+                  {name}
                 </button>
               ))}
             </div>
-            <button
-              className="octo-icon"
-              aria-label="Reset camera"
-              onClick={() =>
-                setView((value) => (value === "studio" ? "reset" : "studio"))
-              }
+            <Tool
+              name="reset"
               title="Reset camera"
-            >
-              <Glyph kind="expand" />
-            </button>
-            <span>Drag to orbit</span>
+              action={() => choose("Habitat")}
+              className="octo-reset"
+            />
           </div>
-          <div className="octo-specimen">
-            OCTO / OCEAN STUDY 06<span>EIGHT ARMS · SIX COLORS · ONE MIND</span>
-          </div>
-        </div>
-        <aside className="octo-panel">
-          <div className="octo-panel-top">
-            <p className="octo-eyebrow">THE LITTLE CHALLENGE</p>
-            <span className="octo-chip">3 × 3 × 3</span>
-          </div>
-          <h2>{solved ? "Nicely done, Octo." : "Order from chaos."}</h2>
-          <p className="octo-panel-intro">
-            Six colors. Eighteen moves.
-            <br />A very determined little mind.
-          </p>
-          <div className="octo-cube-state">
-            <CubeNet cubies={cubies} />
-            <div>
-              <span>LIVE CUBE STATE</span>
-              <b>
-                {solved
-                  ? "Perfectly aligned"
-                  : completed
-                    ? "Coming together"
-                    : "Beautifully scrambled"}
-              </b>
+        )}
+      </header>
+      {ready && (
+        <>
+          <footer className="octo-player octo-chrome">
+            <div className="octo-scrubber">
+              <time>{clock(time)}</time>
+              <div className="octo-rail">
+                <div aria-hidden="true" className="octo-ticks">
+                  {solution.map((_, i) => (
+                    <i key={i} style={{ left: `${(((i + 1) * MOVE_SECONDS) / total) * 100}%` }} />
+                  ))}
+                </div>
+                <input
+                  type="range"
+                  aria-label="Solution timeline"
+                  min="0"
+                  max={total}
+                  step="0.01"
+                  value={time}
+                  style={{ "--progress": `${(time / total) * 100}%` } as CSSProperties}
+                  aria-valuetext={`${clock(time)} of ${clock(total)}`}
+                  onChange={(e) => seek(Number(e.target.value))}
+                />
+              </div>
+              <time>{clock(total)}</time>
             </div>
-          </div>
-          <div className="octo-current">
-            <div>
-              <span className="octo-eyebrow">
-                {solved ? "COMPLETE" : "ON OCTO’S MIND"}
-              </span>
-              <p>{phase}</p>
+            <div className="octo-bar">
+              <Tool name="replay" title="Replay" action={replay} className="octo-replay" />
+              <Tool
+                name="previous"
+                title="Previous move"
+                action={() => step(-1)}
+                disabled={time === 0}
+                className="octo-prev"
+              />
+              <Tool
+                name={playing ? "pause" : "play"}
+                title={playing ? "Pause sequence" : "Play sequence"}
+                action={toggle}
+                className="octo-play"
+              />
+              <Tool
+                name="next"
+                title="Next move"
+                action={() => step(1)}
+                disabled={time >= solution.length * MOVE_SECONDS}
+                className="octo-next"
+              />
+              <Tool
+                name="shuffle"
+                title="New scramble"
+                action={shuffle}
+                className="octo-shuffle"
+                label="Shuffle"
+              />
+              <div className="octo-extra" ref={panelButton}>
+                <div className="octo-speeds">
+                  <button
+                    className="octo-tool"
+                    type="button"
+                    title="Playback speed"
+                    aria-label="Playback speed"
+                    onClick={() => setPanel(panel === "speed" ? null : "speed")}
+                    aria-expanded={panel === "speed"}
+                  >
+                    {speed}×
+                  </button>
+                  {panel === "speed" && (
+                    <div className="octo-speed-options" role="group" aria-label="Choose speed">
+                      {[0.25, 0.5, 1, 1.5, 2].map((value) => (
+                        <button
+                          type="button"
+                          key={value}
+                          aria-pressed={speed === value}
+                          onClick={() => {
+                            player.speed = value;
+                            sync();
+                            closePanel();
+                          }}
+                        >
+                          {value}× {speed === value && <Icon name="check" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <Tool
+                  name="moves"
+                  title="Solution details"
+                  action={() => setPanel(panel === "moves" ? null : "moves")}
+                  expanded={panel === "moves"}
+                  label="Moves"
+                />
+                {panel === "moves" && <Solution player={snapshot} seek={seek} close={closePanel} />}
+              </div>
+              <div className="octo-screen">
+                <Tool
+                  name="capture"
+                  title="Save 4K image"
+                  action={() => void capture()}
+                  disabled={saving}
+                  label="4K"
+                />
+                <Tool
+                  name={full ? "exit" : "fullscreen"}
+                  title={full ? "Exit full screen" : "Full screen"}
+                  action={() => void fullscreen()}
+                />
+              </div>
             </div>
-            <strong>
-              {solved ? "✓" : (solution[completed]?.notation ?? "—")}
-            </strong>
+          </footer>
+          <div className="octo-live" role="status" aria-live="polite">
+            {saving ? "Saving 4K image…" : status || (time === total ? "Cube solved" : "")}
           </div>
-          <div className="octo-move-heading">
-            <span className="octo-eyebrow">THE WAY THROUGH</span>
-            <span>
-              {String(completed).padStart(2, "0")} <i>/ {solution.length}</i>
-            </span>
-          </div>
-          <div className="octo-moves" aria-label="Solution moves">
-            {solution.map((move, i) => (
-              <button
-                key={`${seed}-${i}`}
-                onClick={() => seek(i * MOVE_SECONDS)}
-                aria-label={`Go to move ${i + 1}: ${move.notation}`}
-                aria-current={completed === i ? "step" : undefined}
-                className={i < completed ? "is-done" : ""}
-              >
-                {move.notation}
-              </button>
-            ))}
-          </div>
-          <button className="octo-primary" onClick={toggle} disabled={!loaded}>
-            <Glyph kind={playing ? "pause" : solved ? "reset" : "play"} />
-            {playing
-              ? "Pause a moment"
-              : solved
-                ? "Watch it again"
-                : time
-                  ? "Keep going, Octo"
-                  : "Watch Octo solve"}
-            <span>{solved ? "↻" : "↗"}</span>
-          </button>
-          <button className="octo-shuffle" onClick={shuffle} disabled={!loaded}>
-            <Glyph kind="shuffle" />A fresh little puzzle
-          </button>
-          <details className="octo-about">
-            <summary>
-              Inside the experiment <span>+</span>
-            </summary>
-            <p>
-              An original Blender octopus, brought to life in Three.js. Four
-              arms support Octo while four hold and turn the cube. A seeded
-              scramble and its inverse keep every move reproducible. The
-              choreography is animated; it does not use contact physics or a
-              general cube solver.
-            </p>
-            <p>
-              The unfold shows the last completed turn. Select any move to
-              inspect it.
-            </p>
-            <button
-              onClick={() => setQuality((value) => !value)}
-              aria-pressed={quality}
-            >
-              Render quality: {quality ? "High" : "Balanced"}
-            </button>
-            <button
-              onClick={() => setReduced((value) => !value)}
-              aria-pressed={reduced}
-            >
-              Ambient motion: {reduced ? "Still" : "Gentle"}
-            </button>
-          </details>
-        </aside>
-      </div>
-      <footer className="octo-transport">
-        <div className="octo-transport-buttons">
-          <button
-            className="octo-icon"
-            disabled={!loaded}
-            onClick={() => seek(0)}
-            aria-label="Restart sequence"
-          >
-            <Glyph kind="reset" />
-          </button>
-          <button
-            className="octo-icon"
-            disabled={!loaded || time === 0}
-            onClick={() =>
-              seek((Math.ceil(time / MOVE_SECONDS) - 1) * MOVE_SECONDS)
-            }
-            aria-label="Previous move"
-          >
-            <Glyph kind="back" />
-          </button>
-          <button
-            className="octo-transport-play"
-            disabled={!loaded}
-            onClick={toggle}
-            aria-label={playing ? "Pause sequence" : "Play sequence"}
-          >
-            <Glyph kind={playing ? "pause" : "play"} />
-          </button>
-          <button
-            className="octo-icon"
-            disabled={!loaded || solved}
-            onClick={() => seek((completed + 1) * MOVE_SECONDS)}
-            aria-label="Next move"
-          >
-            <Glyph kind="next" />
-          </button>
-        </div>
-        <span className="octo-time">
-          {time.toFixed(1).padStart(4, "0")} <i>/ {total.toFixed(1)}s</i>
-        </span>
-        <input
-          aria-label="Solution timeline"
-          type="range"
-          min="0"
-          max={total}
-          step=".01"
-          value={time}
-          disabled={!loaded}
-          onChange={(e) => seek(Number(e.target.value))}
-          style={
-            { "--progress": `${(time / total) * 100}%` } as React.CSSProperties
-          }
-        />
-        <div className="octo-speeds" aria-label="Playback speed">
-          {[0.5, 1, 2].map((value) => (
-            <button
-              key={value}
-              aria-pressed={speed === value}
-              onClick={() => {
-                playback.current.speed = value;
-                setSpeed(value);
-              }}
-            >
-              {value}×
-            </button>
-          ))}
-        </div>
-        <span className="octo-render-label">
-          REAL-TIME / {quality ? "HI-DPI" : "BALANCED"}
-        </span>
-      </footer>
-      <span className="octo-announcement" role="status" aria-live="polite">
-        {solved ? "Cube solved. All six faces are aligned." : captureStatus}
-      </span>
+        </>
+      )}
     </section>
   );
 }

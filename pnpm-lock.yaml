@@ -145,9 +145,6 @@ importers:
 
   packages/experience-cube:
     dependencies:
-      '@react-three/fiber':
-        specifier: ^9.1.0
-        version: 9.6.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(three@0.177.0)
       react:
         specifier: ^19.1.0
         version: 19.2.8

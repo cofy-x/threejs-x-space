@@ -12,10 +12,9 @@
   "scripts": {
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.1.0",
     "react": "^19.1.0",
     "three": "^0.177.0"
   },

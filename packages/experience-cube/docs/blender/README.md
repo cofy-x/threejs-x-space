@@ -1,67 +1,50 @@
-# Editable Blender source
+# Editing Octo in Blender
 
-Open [the Octo source file](octo.blend) in Blender to continue editing the character. This compressed authoring snapshot was captured from the existing Octo scene with Blender **5.2.1 LTS**. It preserves the current geometry, vertex colors, UVs, materials, packed normal texture, and named animation pivots.
+[octo.blend](octo.blend) contains the editable mantle, head, eyes, siphon and arm roots. Open it in **Blender 5.2.5 LTS**. All four images are packed, and the saved viewport frames the animal in material preview. The [browser model](../../src/assets/octo.glb) contains the same hierarchy. See [asset provenance and runtime requirements](../../ASSETS.md) for licensing and dependencies.
 
-## Source ownership
+The [arm rig](../../src/arm-rig.ts) and [surface generator](../../src/tentacles.ts) build the moving arms, web and suckers in Three.js. Review the whole animal in the [experience](../../README.md), where the arms continue from the eight tapered shoulders. The [reef](../reef.md) has its own procedural source.
 
-| File | Purpose |
-| --- | --- |
-| [Octo source scene](octo.blend) | Editable mantle, skirt, eyelids, and eyes |
-| [Character generator](../../scripts/build_octo.py) | Rebuild the model from its procedural parameters |
-| [Runtime model](../../src/assets/octo.glb) | Optimized model loaded by the browser |
-| [Tentacle implementation](../../src/tentacles.ts) | Eight animated arms and their suction cups |
-| [Scene implementation](../../src/scene.tsx) | Cube geometry, studio, lighting, and choreography |
-| [Water implementation](../../src/water.tsx) | Water lighting patterns and suspended particles |
+## Construction
 
-The Blender file contains the character asset: one scene, 13 objects, nine meshes, five materials, and one packed 512 × 512 normal texture. Its meshes contain 60,998 triangles. The complete interactive scene is assembled by Three.js, including all eight tentacles and the cube. Open the browser experience to review their attachment and motion together.
+[build_octo.py](../../scripts/build_octo.py) and [octo_pigment.py](../../scripts/octo_pigment.py) reproduce the current source without manual edits. They use Blender's bundled Python, NumPy, glTF exporter and Cycles. No additional add-on or external texture directory is needed.
 
-The saved mesh includes the generator's applied remeshing and decimation. Use the Python generator for parameter-level changes and the Blender file for direct mesh and material edits. Manual edits to the Blender file do not automatically update the generator.
+1. Shape the oblique rear sac and flared arm crown from separate cross sections. The two front shoulders rise around the puzzle. The others descend toward the sand. Adjust their paths in `shoulders` alongside the initial sections in the arm rig.
+2. Sweep the lid profiles around the differently angled eyes. Extend the lower folds onto the cheek, add pointed papillae over each orbit, and turn the single siphon inward around its narrow opening.
+3. Fuse the flesh by voxel remeshing at `0.0085` scene units. Smooth for 14 iterations at `0.57`, displace along the normals for folds and papillae, then soften the crests and reduce the body to 92,000 triangles. These operations are applied in the saved mesh.
+4. Place the `SkinUV` seam down the back and conformally unwrap the skin. The UVs intentionally repeat beyond the unit square. Paint broad saddles, pale crests and dark orbital tissue into the point color attribute `Pigment`. The generator keeps the seeds for these spatial fields beside the individual layers.
+5. Bake the repeating 1024 × 1024 rosette and tangent-space normal maps and 512 × 512 roughness map with seed `42547`. These maps carry the fine pores. The `Chromatophores` material multiplies albedo by `Pigment`. Set normal and roughness textures to Non-Color.
+6. Give the linked corneal globes planar `IrisUV` coordinates and the `Amber iris` material. Seed `22491` produces the 512 × 512 iris, radial fibers and horizontal pupil.
+7. Add the `Inhale` and `Focus` shape keys. The first expands the sac as the siphon narrows. The second slides the lid margins along the globes. The [pose controller](../../src/character.ts) drives both weights and tracks the puzzle with independent eye pivots.
 
-## Construction steps
+## Editing contract
 
-The [generator](../../scripts/build_octo.py) is the executable record of these steps. Keep it with the source file when adjusting the procedural design.
+Keep the `Octo` root at identity. One scene unit represents about 7.3 cm. Blender uses +Z up and faces the model toward −Y. The exporter converts once to +Y up and +Z forward. In the exported rest pose the `OctoMantle` pivot sits at `[0, 0.76, 0]`. The world centers of `EyeLeft` and `EyeRight` are `[-0.478, 1.497, 0.349]` and `[0.474, 1.423, 0.292]`.
 
-1. **Define the silhouette.** Build a continuous pear-shaped mantle from a vertical radius profile, with a backward-curving crown, broad orbital mounds, and an eight-lobed skirt. The final pass samples 160 angular segments and 120 vertical rows.
-2. **Create the hierarchy.** Place the body under `OctoMantle`, then create independent `EyeLeft` and `EyeRight` pivots. The `bvec` conversion maps the authored Y-up coordinates into Blender coordinates.
-3. **Build the eyes.** Add the eye globes, flesh around almond-shaped openings, radially striated amber irises, horizontal pupils, and small corneal highlights. Keep the upper eyelid partially over the iris for the focused expression.
-4. **Color the skin.** Generate restrained coral mottling and a violet lower skirt in the `Pigment` vertex-color attribute. Add small geometric surface irregularities before the final skin merge.
-5. **Generate fine relief.** Build a seamless 512 × 512 normal texture from layered noise using seed `2411`, pack it, and connect it through a Normal Map node at strength `0.28`. This supplies finer pores independently of the color variation.
-6. **Unify the skin.** Join the mantle and eyelids, voxel-remesh at `0.0125`, smooth with factor `0.55` for four iterations, then apply decimation at ratio `0.38`. Eye components retain their separate pivots.
-7. **Restore surface data.** Recreate the skin's vertex colors and `SkinUV` UV map after remeshing, including the cylindrical UV seam correction. Check smooth shading and outward normals.
-8. **Export and inspect.** Export the selected hierarchy to GLB with materials, normals, and axis conversion. Compare Blender front and side views with the browser's close-up view, then review the tentacle attachment during playback.
+Edit `OctoSkin` with the Basis key selected. Retain both relative shapes and check them through their full range. Preserve `EyeLeftCornea` and `EyeRightCornea` under their respective pivots. Editing the shared globe mesh affects both eyes. Keep replacement images packed with relative paths and save with compression enabled.
 
-Use `OCTO_STAGE=blockout` for an early shape review without skin microdetail. The source archive preserves the current result; the script preserves the construction recipe and numeric parameters. When making a significant manual change, update the relevant step here and the generator when the change can be expressed procedurally.
+For direct Blender edits, re-export the saved file with `--from-scene`. A fresh procedural rebuild uses the scripts alone. Record any manual changes here or incorporate them into the recipe.
 
-## Continue editing
+## Export and review
 
-1. Open `octo.blend` in Blender 5.2.1 LTS or a compatible newer version. The saved viewport uses material preview and frames the character.
-2. Keep the `Octo` root and the `OctoMantle`, `EyeLeft`, and `EyeRight` pivots intact. The [asset contract](../../ASSETS.md#runtime-contract) documents the coordinates expected by the browser.
-3. Preserve the `Pigment` vertex-color attribute and `SkinUV` UV map when editing the skin. The normal texture is packed into the file, so opening it does not require a separate texture directory.
-4. After adding or replacing textures, use **File → External Data → Pack Resources**. Keep asset paths relative to the source file.
-5. Save the updated source with file compression enabled. Blender backup files such as `octo.blend1` remain local and are ignored in this directory.
-
-Blender uses Z-up coordinates; the GLB exporter converts them to the experience's Y-up coordinates with **+Y Up** enabled. The source model faces Blender's negative Y direction, which becomes positive Z in Three.js. Do not add a second axis conversion to the root.
-
-## Export an updated runtime model
-
-1. In Object Mode, select the character's complete hierarchy. This source file contains only the Octo character.
-2. Choose **File → Export → glTF 2.0** and write `../../src/assets/octo.glb` relative to this directory.
-3. Use **glTF Binary (.glb)**, **Selected Objects**, **Active Scene**, **+Y Up**, **Apply Modifiers**, **Normals**, and exported materials. Disable animation, camera, and light export. Preserve vertex colors and UVs.
-4. Open `/experiences/cube` in the development portal. Inspect the studio and close-up views, then play a solve to check the eye pivots and the skirt-to-tentacle attachment. Check desktop and mobile layouts when the silhouette or size changes.
-5. Save the `.blend` and review it alongside the updated GLB. The web build consumes the GLB; the authoring file stays outside the browser bundle.
-
-## Rebuild from parameters
-
-Run a procedural rebuild in a separate Blender process. To compare a rebuild with manual edits without replacing the runtime model, run this from the repository root:
+Run from the repository root in a separate background process. The following exports only the saved character hierarchy to a temporary destination.
 
 ```sh
-OCTO_OUTPUT=packages/experience-cube/docs/blender/octo-rebuilt.glb \
-  blender --background --factory-startup \
-  --python packages/experience-cube/scripts/build_octo.py
+blender --background --factory-startup packages/experience-cube/docs/blender/octo.blend \
+  --python-exit-code 1 --python packages/experience-cube/scripts/build_octo.py -- \
+  --from-scene --output /tmp/octo-review/from-scene.glb
 ```
 
-The comparison GLB is ignored locally. Import it into a separate Blender file or scene, review the changes, and deliberately update the saved source and runtime GLB when ready. Running the generator without `OCTO_OUTPUT` writes directly to the runtime model, as described in the [asset rebuild instructions](../../ASSETS.md#rebuild).
+For a fresh sculpt, use the following command. Add `--stage blockout` for a faster silhouette check. The optional `--review` renders portrait, profile, front and eye detail views after saving and exporting, so the review lights and camera stay out of both assets.
 
-## Archive verification
+```sh
+blender --background --factory-startup --python-exit-code 1 \
+  --python packages/experience-cube/scripts/build_octo.py -- \
+  --source /tmp/octo-review/octo.blend --output /tmp/octo-review/octo.glb \
+  --review /tmp/octo-review
+```
 
-The initial archive was isolated from the live Blender session, saved with compression, and reopened in a separate Blender process. Geometry and transforms were checked against the captured scene. Only the required character data and its packed texture are retained; linked libraries, script text blocks, and unrelated scenes are excluded.
+Export glTF Binary with normals, UVs, active vertex colors, materials and position morph targets. Keep Apply Modifiers, morph normals and animation clips off. Meshopt compression and embedded WebP images at quality 93 require the Meshopt decoder and browser WebP support. The source is about 9.5 MB. The GLB is about 2.88 MB, with two mesh data blocks, two materials and 102,648 triangles across three visible mesh objects.
+
+The source was reopened from an isolated directory and produced a byte-identical GLB. Topology checks covered manifold edges, outward orientation and self-intersections across sampled shape weights. When updating the character, compare the Cycles views and inspect the live route at desktop size and 390 × 844. Check the pupil against the lid, the siphon during inhalation and the shoulder transitions during a slow turn. Replace the source and GLB together after review.
+
+Cycles previews show the packed materials. In the browser, [skin.ts](../../src/skin.ts) adds changing chromatophores, shared pigment at the arm roots, warm diffuse wrap and thin-tissue transmission. It approximates corneal refraction in eye space, with reflections from the scene's light probe and narrow analytical glints. These effects depend on the camera and light and are absent from a plain GLB viewer.

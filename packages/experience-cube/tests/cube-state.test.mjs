@@ -1,29 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import ts from "typescript";
+import { loadSource } from "./load-source.mjs";
 
-// Use the package's existing compiler so tests also run on Node 20.
-const source = readFileSync(
-  new URL("../src/cube-state.ts", import.meta.url),
-  "utf8",
-);
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ES2022,
-  },
-});
-const {
-  solvedCubies,
-  applyMove,
-  makeScramble,
-  invertMoves,
-  cubeAtMove,
-  isSolved,
-} = await import(
-  `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
-);
+const { solvedCubies, applyMove, makeScramble, invertMoves, cubeAtMove, isSolved, rotateNormal } =
+  await loadSource("cube-state");
 
 const faces = [
   { axis: "x", layer: 1, turns: -1, notation: "R" },
@@ -34,18 +14,14 @@ const faces = [
   { axis: "z", layer: -1, turns: 1, notation: "B" },
 ];
 
-const replay = (moves, state = solvedCubies()) =>
-  moves.reduce(applyMove, state);
+const replay = (moves, state = solvedCubies()) => moves.reduce(applyMove, state);
 
 test("the initial cube has 27 unique integer positions and 54 outward stickers", () => {
   const state = solvedCubies();
   assert.equal(state.length, 27);
   assert.equal(new Set(state.map((piece) => piece.position.join())).size, 27);
   assert.equal(
-    state.reduce(
-      (sum, piece) => sum + piece.home.filter((value) => value !== 0).length,
-      0,
-    ),
+    state.reduce((sum, piece) => sum + piece.home.filter((value) => value !== 0).length, 0),
     54,
   );
   assert.ok(isSolved(state));
@@ -59,10 +35,8 @@ for (const face of faces) {
     const moved = applyMove(initial, face);
     assert.equal(isSolved(moved), false);
     assert.equal(
-      moved.filter(
-        (piece, index) =>
-          JSON.stringify(piece) !== JSON.stringify(initial[index]),
-      ).length,
+      moved.filter((piece, index) => JSON.stringify(piece) !== JSON.stringify(initial[index]))
+        .length,
       9,
     );
     assert.deepEqual(replay(invertMoves([face]), moved), initial);
@@ -71,10 +45,7 @@ for (const face of faces) {
 
   test(`four ${face.notation} quarter turns and two half turns restore all transforms`, () => {
     assert.deepEqual(replay(Array(4).fill(face)), solvedCubies());
-    assert.deepEqual(
-      replay(Array(2).fill({ ...face, turns: face.turns * 2 })),
-      solvedCubies(),
-    );
+    assert.deepEqual(replay(Array(2).fill({ ...face, turns: face.turns * 2 })), solvedCubies());
   });
 }
 
@@ -90,9 +61,7 @@ test("clockwise notation uses the outward-facing convention", () => {
   for (const [index, face] of faces.entries()) {
     const home = [1, 1, 1];
     home[{ x: 0, y: 1, z: 2 }[face.axis]] = face.layer;
-    const piece = applyMove(solvedCubies(), face).find(
-      (cubie) => cubie.id === home.join(),
-    );
+    const piece = applyMove(solvedCubies(), face).find((cubie) => cubie.id === home.join());
     assert.deepEqual(piece.position, positions[index], face.notation);
   }
 });
@@ -106,10 +75,7 @@ test("seeded scrambles are deterministic and their inverse returns the exact ori
       assert.notEqual(scramble[index].axis, scramble[index - 1].axis);
     }
     assert.equal(isSolved(replay(scramble)), false);
-    assert.deepEqual(
-      replay([...scramble, ...invertMoves(scramble)]),
-      solvedCubies(),
-    );
+    assert.deepEqual(replay([...scramble, ...invertMoves(scramble)]), solvedCubies());
     assert.deepEqual(invertMoves(invertMoves(scramble)), scramble);
   }
   assert.notDeepEqual(makeScramble(11), makeScramble(12));
@@ -122,9 +88,7 @@ test("long sequences preserve piece identity, the grid, unit rotations, and outw
     state = applyMove(state, move);
     assert.equal(new Set(state.map((piece) => piece.position.join())).size, 27);
     for (const piece of state) {
-      assert.ok(
-        piece.position.every((coordinate) => [-1, 0, 1].includes(coordinate)),
-      );
+      assert.ok(piece.position.every((coordinate) => [-1, 0, 1].includes(coordinate)));
       assert.equal(piece.id, piece.home.join());
       assert.ok(Math.abs(Math.hypot(...piece.orientation) - 1) < 1e-12);
       // Independently rotate each original sticker's normal with a matrix.
@@ -136,9 +100,11 @@ test("long sequences preserve piece identity, the grid, unit rotations, and outw
       ];
       for (let homeAxis = 0; homeAxis < 3; homeAxis++) {
         if (!piece.home[homeAxis]) continue;
-        const normal = matrix.map((row) =>
-          Math.round(row[homeAxis] * piece.home[homeAxis]),
-        );
+        const normal = matrix.map((row) => Math.round(row[homeAxis] * piece.home[homeAxis]));
+        const sticker = [0, 0, 0];
+        sticker[homeAxis] = piece.home[homeAxis];
+        const rotated = rotateNormal(sticker, piece.orientation);
+        assert.ok(rotated.every((value, axis) => value === normal[axis]));
         const worldAxis = normal.findIndex((value) => Math.abs(value) === 1);
         assert.notEqual(worldAxis, -1);
         assert.equal(piece.position[worldAxis], normal[worldAxis]);
@@ -153,15 +119,11 @@ test("seeking reconstructs exactly the completed turns and safely clamps timelin
   let expected = replay(scramble);
   for (let completed = 0; completed <= solution.length; completed++) {
     assert.deepEqual(cubeAtMove(scramble, solution, completed), expected);
-    if (completed < solution.length)
-      expected = applyMove(expected, solution[completed]);
+    if (completed < solution.length) expected = applyMove(expected, solution[completed]);
   }
   assert.deepEqual(cubeAtMove(scramble, solution, -10), replay(scramble));
   assert.deepEqual(cubeAtMove(scramble, solution, NaN), replay(scramble));
-  assert.deepEqual(
-    cubeAtMove(scramble, solution, 2.9),
-    cubeAtMove(scramble, solution, 2),
-  );
+  assert.deepEqual(cubeAtMove(scramble, solution, 2.9), cubeAtMove(scramble, solution, 2));
   assert.deepEqual(cubeAtMove(scramble, solution, 999), solvedCubies());
 });
 
@@ -176,15 +138,9 @@ test("solved status ignores the invisible orientation of a face center", () => {
 
 test("invalid move and scramble input fails before corrupting the cube", () => {
   for (const turns of [NaN, Infinity, 0.5]) {
-    assert.throws(
-      () => applyMove(solvedCubies(), { ...faces[0], turns }),
-      RangeError,
-    );
+    assert.throws(() => applyMove(solvedCubies(), { ...faces[0], turns }), RangeError);
   }
-  assert.throws(
-    () => applyMove(solvedCubies(), { ...faces[0], layer: 0 }),
-    RangeError,
-  );
+  assert.throws(() => applyMove(solvedCubies(), { ...faces[0], layer: 0 }), RangeError);
   assert.throws(() => makeScramble(Infinity), RangeError);
   assert.throws(() => makeScramble(1, -1), RangeError);
   assert.throws(() => makeScramble(1, 0.5), RangeError);

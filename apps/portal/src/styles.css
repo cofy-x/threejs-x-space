@@ -1356,6 +1356,7 @@ button:focus-visible {
   }
 }
 
+.cube-preview,
 .after-rain-preview {
   display: block;
   width: 100%;
@@ -1366,5 +1367,7 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
+  .cube-preview,
   .after-rain-preview { height: 105vw; }
+  .cube-preview { object-position: 54% center; }
 }

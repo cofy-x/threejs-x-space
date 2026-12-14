@@ -1,892 +1,732 @@
-.octo {
-  --octo-amber: #eab591;
-  --octo-muted: #99acb5;
-  --octo-line: #ffffff13;
-  background: #081b29;
-  color: #edede5;
-  display: flex;
-  flex-direction: column;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  overflow: auto;
-  min-height: 0;
-  color-scheme: dark;
+/* Keep the portal's real home link and frame it inside the film. */
+.portal-shell:has(.octo) {
+  --octo-x: max(clamp(24px, 3.3vw, 70px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --octo-top: max(clamp(22px, 4vh, 46px), env(safe-area-inset-top));
 }
-.octo * {
-  box-sizing: border-box;
-}
-.octo button {
-  font: inherit;
-  cursor: pointer;
-}
-.octo button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.octo button:focus-visible,
-.octo input:focus-visible,
-.octo summary:focus-visible {
-  outline: 2px solid var(--octo-amber);
-  outline-offset: 4px;
-}
-.octo button svg {
-  width: 18px;
-  height: 18px;
-}
-.octo-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24px 36px;
-  border-bottom: 1px solid var(--octo-line);
-  flex-shrink: 0;
-}
-.octo-wordmark {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.octo-mark {
-  display: grid;
-  place-items: center;
-  border: 1px solid #e7ae725c;
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  color: var(--octo-amber);
-  font:
-    italic 34px Georgia,
-    serif;
-  padding-bottom: 5px;
-}
-.octo-wordmark h1 {
-  font-size: 23px;
-  letter-spacing: -1px;
-  font-weight: 550;
-  margin: 0 0 6px;
-}
-.octo-wordmark h1 > span {
-  font-size: 9px;
-  vertical-align: super;
-  margin-left: 4px;
-  color: var(--octo-amber);
-}
-.octo-wordmark p {
-  font-size: 8px;
-  letter-spacing: 2.1px;
-  margin: 0;
-  color: var(--octo-muted);
-}
-.octo-header-right {
-  display: flex;
-  align-items: center;
-  gap: 27px;
-}
-.octo-edition {
-  font:
-    9px ui-monospace,
-    monospace;
-  letter-spacing: 1.6px;
-  color: var(--octo-muted);
-}
-.octo-edition b {
-  margin-left: 20px;
-  color: var(--octo-amber);
-  font-weight: 400;
-}
-.octo-icon {
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  display: inline-grid;
-  place-items: center;
+
+.portal-shell:has(.octo) .portal-nav {
+  position: absolute;
+  inset: var(--octo-top) auto auto var(--octo-x);
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  gap: 0;
+  border: 0;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: #b9bdb5;
+  transition: opacity 450ms;
 }
-.octo-icon:hover {
-  border-color: #ffffff26;
-  color: #fff;
+
+.portal-shell:has(.octo) .portal-nav > :not(.portal-nav__back) {
+  display: none;
 }
-.octo-main {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  min-height: 520px;
+
+.portal-shell:has(.octo) .portal-nav__back {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  gap: 0;
+  border: 1px solid #fff2;
+  border-radius: 50%;
+  background: #00171c54;
+  color: #fffdf4;
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+  backdrop-filter: blur(12px);
 }
-.octo-stage {
-  position: relative;
-  min-width: 0;
+
+.portal-shell:has(.octo) .portal-nav__back span {
+  font:
+    22px/1 system-ui,
+    sans-serif;
+}
+
+.portal-shell:has(.octo) .portal-nav__back:hover {
+  background: #00171c88;
+}
+
+.portal-shell:has(.octo[data-visible="false"]:not([data-pinned])):not(:has(:focus-visible))
+  .portal-nav,
+.portal-shell:has(.octo[data-full="true"]) .portal-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.octo {
+  --paper: #fffcf2;
+  --muted: #e6eee9cb;
+  --accent: #a4e1d2;
+  --panel: rgba(4, 24, 28, 0.87);
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --octo-bottom: max(clamp(20px, 3.4vh, 50px), env(safe-area-inset-bottom));
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  color: var(--paper);
+  color-scheme: dark;
+  background: #042632;
+  font: 14px/1.4 var(--font);
+  -webkit-tap-highlight-color: transparent;
 }
+
+.octo:fullscreen,
+.octo[data-full="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
 .octo-canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
 }
-.octo-canvas canvas {
-  touch-action: pan-y !important;
+
+.octo-canvas:active {
+  cursor: grabbing;
 }
-.octo-stage-copy {
-  position: absolute;
-  left: 36px;
-  top: 30px;
-  z-index: 1;
+.octo[data-visible="false"]:not([data-pinned]) .octo-canvas:not(:active) {
+  cursor: none;
+}
+
+.octo button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline-offset: 2px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background 160ms,
+    color 160ms,
+    transform 160ms;
+}
+
+.octo :is(button, input, summary):focus-visible,
+.portal-shell:has(.octo) .portal-nav__back:focus-visible {
+  outline: 2px solid var(--accent, #a4e1d2);
+  outline-offset: 3px;
+}
+
+.octo button:disabled {
+  opacity: 0.41;
+  cursor: default;
+}
+.octo button:not(:disabled):active {
+  transform: scale(0.94);
+}
+.octo svg:not(.octo-net) {
+  width: 21px;
+  height: 21px;
+  display: block;
+  flex-shrink: 0;
+}
+.octo button svg {
   pointer-events: none;
 }
-.octo-eyebrow {
-  font:
-    8px ui-monospace,
-    monospace;
-  letter-spacing: 1.7px;
-  color: var(--octo-muted);
-  margin: 0;
-}
-.octo-stage-copy > .octo-eyebrow {
-  color: var(--octo-amber);
-  font-size: 8px;
-  letter-spacing: 1.2px;
-}
-.octo-stage-copy h2 {
-  font-size: clamp(30px, 3.2vw, 50px);
-  font-weight: 400;
-  letter-spacing: -2px;
-  line-height: 1.02;
-  margin: 18px 0;
-}
-.octo-stage-copy h2 em {
-  font-family: Georgia, serif;
-  color: #d6c9b6;
-  font-weight: 400;
-}
-.octo-stage-copy > p:last-child {
-  font-size: 11px;
-  line-height: 1.8;
-  color: #a8aaa2;
-  margin: 0;
-}
-.octo-stage-caption {
+
+.octo-chrome {
   position: absolute;
-  top: 31px;
-  right: 26px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font:
-    7px ui-monospace,
-    monospace;
-  letter-spacing: 1.3px;
-  color: #c0c3b8;
-}
-.octo-dot {
-  height: 5px;
-  width: 5px;
-  border-radius: 50%;
-  background: var(--octo-amber);
-}
-.octo-dot.is-live {
-  background: #83c5a3;
-  box-shadow: 0 0 9px #83c5a355;
-}
-.octo-view-tools {
-  position: absolute;
-  left: 32px;
-  bottom: 29px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.octo-view-tools > span {
-  font-size: 9px;
-  color: #a7a9a1;
-  margin-left: 4px;
-}
-.octo-segment {
-  padding: 3px;
-  display: flex;
-  border: 1px solid #ffffff1a;
-  border-radius: 7px;
-  background: #0c2534b8;
-  backdrop-filter: blur(10px);
-}
-.octo-segment button {
-  border: 0;
-  background: none;
-  color: #b0b3aa;
-  padding: 8px 13px;
-  border-radius: 4px;
-  font-size: 10px;
-}
-.octo-segment button[aria-pressed="true"] {
-  background: #d2d4c816;
-  color: #eee9df;
-}
-.octo-specimen {
-  position: absolute;
-  bottom: 33px;
-  right: 28px;
-  font:
-    8px ui-monospace,
-    monospace;
-  letter-spacing: 1.5px;
-  color: #dad9cc;
-  text-align: right;
-}
-.octo-specimen span {
-  display: block;
-  font-size: 6px;
-  letter-spacing: 1.2px;
-  color: #9b9f96;
-  margin-top: 8px;
-}
-.octo-panel {
-  padding: 28px 24px 20px;
-  border-left: 1px solid var(--octo-line);
-  background: linear-gradient(130deg, #112c3a, #0e2432);
-  overflow: auto;
-}
-.octo-panel-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.octo-chip {
-  font:
-    8px ui-monospace,
-    monospace;
-  letter-spacing: 0.7px;
-  padding: 5px 7px;
-  border: 1px solid #ffffff1c;
-  border-radius: 4px;
-  color: #c8c9bc;
-}
-.octo-panel h2 {
-  font-size: 22px;
-  letter-spacing: -0.8px;
-  font-weight: 450;
-  margin: 23px 0 10px;
-}
-.octo-panel-intro {
-  font-size: 11px;
-  line-height: 1.8;
-  color: #a9aca3;
-  margin: 0;
-}
-.octo-cube-state {
-  padding: 23px 0 20px;
-  border-bottom: 1px solid var(--octo-line);
-  text-align: center;
-}
-.octo-net {
-  display: block;
-  width: 169px;
-  height: 128px;
-  margin: 0 auto 8px;
-}
-.octo-cube-state > div > span {
-  display: block;
-  font:
-    7px ui-monospace,
-    monospace;
-  letter-spacing: 1.5px;
-  color: #959b8f;
-  margin: 7px;
-}
-.octo-cube-state b {
-  font-weight: 400;
-  font-size: 10px;
-  color: #d3d6c8;
-}
-.octo-current {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 21px 0;
-}
-.octo-current p {
-  font-size: 10px;
-  margin: 8px 0 0;
-  color: #d0d3c9;
-  max-width: 160px;
-  line-height: 1.5;
-}
-.octo-current > strong {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  background: #e7ae7210;
-  border: 1px solid #e7ae7230;
-  border-radius: 7px;
-  font:
-    23px Georgia,
-    serif;
-  color: var(--octo-amber);
-}
-.octo-move-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 13px;
-}
-.octo-move-heading > span:last-child {
-  font:
-    11px ui-monospace,
-    monospace;
-  color: var(--octo-amber);
-}
-.octo-move-heading i {
-  font-style: normal;
-  color: #8e9688;
-}
-.octo-moves {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 4px;
-  margin-bottom: 23px;
-}
-.octo-moves button {
-  padding: 7px 0;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: #ffffff06;
-  color: #aaafa1;
-  font:
-    10px ui-monospace,
-    monospace;
-}
-.octo-moves button[aria-current="step"] {
-  border-color: var(--octo-amber);
-  color: var(--octo-amber);
-  background: #e7ae720a;
-}
-.octo-moves button.is-done {
-  color: #91b79f;
-  background: #91b79f09;
-}
-.octo-primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 43px;
+  left: 0;
   width: 100%;
-  border: 1px solid #f1c597;
-  border-radius: 6px;
-  background: #eab591;
-  color: #322922;
-  font-size: 11px !important;
-  font-weight: 600 !important;
+  padding-inline: var(--octo-x);
+  pointer-events: none;
+  transition: opacity 420ms ease;
+  text-shadow: 0 1px 8px #06161873;
+  user-select: none;
 }
-.octo-primary > span {
-  margin-left: auto;
-  font-size: 17px;
-  font-weight: 400;
+
+.octo-chrome :is(button, input, aside) {
+  pointer-events: auto;
 }
-.octo-primary svg {
-  margin-left: 6px;
-  width: 14px !important;
+.octo[data-visible="false"]:not([data-pinned], :has(:focus-visible)) :is(.octo-chrome, .octo-live) {
+  opacity: 0;
 }
-.octo-primary:hover {
-  background: #f1c08c;
+.octo[data-visible="false"]:not([data-pinned], :has(:focus-visible)) .octo-chrome * {
+  pointer-events: none;
 }
-.octo-primary > span {
-  margin-right: 7px;
+
+.octo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  top: 0;
+  padding-top: var(--octo-top);
+  padding-bottom: clamp(72px, 11vh, 150px);
+  background: linear-gradient(#0011198a, #00111942 47%, transparent);
 }
-.octo-shuffle {
+
+.octo-header h1 {
+  font: 500 clamp(24px, 2.1vw, 34px)/1.1 var(--font-serif);
+  letter-spacing: -0.038em;
+  margin: 0 0 0 57px;
+}
+.octo[data-full="true"] h1 {
+  margin-left: 0;
+}
+.octo-lenses,
+.octo-switch,
+.octo-extra,
+.octo-screen,
+.octo-bar,
+.octo-row,
+.octo-scrubber {
+  display: flex;
+  align-items: center;
+}
+
+.octo-lenses {
+  gap: 10px;
+}
+.octo-switch,
+.octo .octo-reset {
+  border: 1px solid #ffffff2b;
+  background: #02191f75;
+  border-radius: 36px;
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+.octo-switch {
+  gap: 1px;
+  padding: 3px;
+}
+.octo-switch button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
-  border: 0;
-  background: none;
-  color: #bcc1b4;
-  font-size: 10px !important;
-  padding: 14px 0;
+  height: 34px;
+  padding: 0 17px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
 }
-.octo-shuffle svg {
-  width: 12px !important;
+.octo .octo-switch svg {
+  width: 16px;
+  height: 16px;
 }
-.octo-about {
-  margin-top: 8px;
-  border-top: 1px solid var(--octo-line);
-  padding-top: 14px;
+.octo-switch button[aria-pressed="true"] {
+  color: #0a282a;
+  background: #f4f7ed;
 }
-.octo-about summary {
-  cursor: pointer;
-  font-size: 9px;
-  color: #9aa38f;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-}
-.octo-about summary::-webkit-details-marker {
-  display: none;
-}
-.octo-about summary span {
-  font-size: 14px;
-}
-.octo-about p {
-  font-size: 10px;
-  line-height: 1.7;
-  color: #adb5a4;
-}
-.octo-about button {
-  background: transparent;
-  color: var(--octo-amber);
-  font-size: 10px;
-  border: 1px solid #e7ae7240;
-  border-radius: 4px;
-  padding: 8px;
-}
-.octo-transport {
-  border-top: 1px solid var(--octo-line);
-  display: flex;
+.octo button.octo-tool {
+  display: inline-flex;
+  justify-content: center;
   align-items: center;
-  gap: 20px;
-  padding: 16px 31px;
-  background: #0c2130;
   flex-shrink: 0;
-}
-.octo-transport-buttons {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.octo-transport-play {
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  background: #c4dfde;
-  border: 0;
-  border-radius: 50%;
-  color: #292c24;
-  margin: 0 5px;
-}
-.octo-transport-play svg {
-  width: 13px !important;
-}
-.octo-transport .octo-icon {
-  width: 27px;
-  height: 30px;
-  padding: 5px;
-}
-.octo-transport .octo-icon svg {
-  width: 15px;
-}
-.octo-time {
-  font:
-    10px ui-monospace,
-    monospace;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 500;
   white-space: nowrap;
-  color: #d2d6c9;
+  border-radius: 32px;
+  font-variant-numeric: tabular-nums;
 }
-.octo-time i {
-  font-style: normal;
-  color: #8c9583;
+.octo .octo-reset {
+  width: 42px;
 }
-.octo-transport input {
-  min-width: 50px;
+.octo .octo-reset svg {
+  width: 22px;
+  height: 22px;
+}
+.octo-player {
+  bottom: 0;
+  padding-top: clamp(55px, 11vh, 150px);
+  padding-bottom: var(--octo-bottom);
+  background: linear-gradient(transparent, #00131850 26%, #001219ad 66%, #000b11d9);
+}
+.octo-scrubber {
+  gap: 18px;
+  height: 40px;
+}
+.octo-scrubber time {
+  color: var(--paper);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+}
+.octo-scrubber time:last-child {
+  color: var(--muted);
+}
+.octo-rail {
   flex: 1;
-  height: 3px;
+  position: relative;
+  height: 100%;
+}
+.octo-ticks {
+  position: absolute;
+  inset: 0 6px;
+}
+.octo-ticks i {
+  display: block;
+  height: 4px;
+  width: 1px;
+  background: #03232985;
+  position: absolute;
+  top: calc(50% - 2px);
+  z-index: 1;
+}
+.octo-scrubber input {
   appearance: none;
-  background: linear-gradient(
-    to right,
-    var(--octo-amber) var(--progress),
-    #464c40 var(--progress)
-  );
-  cursor: pointer;
-  border: 0;
-  outline-offset: 8px;
-}
-.octo-transport input::-webkit-slider-thumb {
-  appearance: none;
-  background: #e7ae72;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px #e7ae7218;
-}
-.octo-transport input::-moz-range-thumb {
-  background: #e7ae72;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 0;
-}
-.octo-speeds {
-  display: flex;
-  gap: 2px;
-}
-.octo-speeds button {
-  font-size: 10px;
-  background: none;
-  border: 1px solid transparent;
-  color: #a4ad9b;
-  padding: 6px 9px;
-  border-radius: 4px;
-}
-.octo-speeds button[aria-pressed="true"] {
-  border-color: #ffffff14;
-  color: #eee8d8;
-  background: #ffffff07;
-}
-.octo-render-label {
-  font:
-    7px ui-monospace,
-    monospace;
-  letter-spacing: 1px;
-  color: #8c9583;
-  white-space: nowrap;
-}
-.octo-loading {
   position: absolute;
   inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: none;
+  --track: linear-gradient(to right, var(--accent) var(--progress), #f2fff957 var(--progress));
+}
+.octo-scrubber input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.octo-scrubber input::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.octo-scrubber input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 6px #0218176b;
+}
+.octo-scrubber input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.octo-bar {
+  gap: clamp(4px, 0.75vw, 15px);
+  margin: 4px -10px 0;
+}
+.octo button.octo-play {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: #092928;
+  background: var(--paper);
+}
+.octo .octo-play svg {
+  width: 23px;
+  height: 23px;
+}
+.octo .octo-shuffle {
+  margin-left: 8px;
+}
+.octo-extra {
+  margin-left: auto;
+  gap: 8px;
+}
+.octo-speeds {
+  position: relative;
+}
+.octo-speeds .octo-tool {
+  min-width: 53px;
+  font-size: 16px;
+}
+.octo-screen {
+  gap: 10px;
+}
+.octo-screen::before {
+  content: "";
+  width: 1px;
+  height: 18px;
+  margin-right: 4px;
+  background: #fff4;
+}
+.octo-screen button:first-child span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+.octo button.octo-tool[aria-expanded="true"] {
+  background: #96cfbf33;
+  color: var(--accent);
+}
+.octo-solution,
+.octo-speed-options {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid #f3fff227;
+  border-radius: 18px;
+  backdrop-filter: blur(23px) saturate(1.35);
+  box-shadow: 0 10px 36px #0010183b;
+  background: var(--panel);
+  text-shadow: none;
+  pointer-events: auto;
+}
+.octo-speed-options {
+  right: -12px;
+  bottom: 54px;
+  min-width: 110px;
+  max-height: calc(100dvh - var(--octo-bottom) - 64px);
+  overflow: auto;
+  padding: 6px;
+  border-radius: 15px;
+}
+.octo-speed-options button {
   display: flex;
-  gap: 12px;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.octo-speed-options [aria-pressed="true"] {
+  color: var(--accent);
+}
+.octo .octo-speed-options svg {
+  width: 16px;
+}
+.octo-solution {
+  bottom: calc(110px + var(--octo-bottom));
+  right: var(--octo-x);
+  max-height: calc(100dvh - var(--octo-top) - var(--octo-bottom) - 174px);
+  width: min(324px, calc(100% - 2 * var(--octo-x)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px 22px;
+}
+.octo-solution h2 {
+  margin: 0;
+  font: 25px/1.2 var(--font-serif);
+  letter-spacing: -0.03em;
+}
+.octo-row {
+  justify-content: space-between;
+}
+.octo-solution .octo-tool {
+  margin-right: -10px;
+}
+.octo-net {
+  margin: 12px auto 20px;
+  display: block;
+  width: 63%;
+}
+.octo-step {
+  padding-block: 13px;
+  border-top: 1px solid #fff2;
+  font-size: 14px;
+}
+.octo-step b,
+.octo-step svg {
+  color: var(--accent);
+}
+.octo-moves {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.octo-moves button {
+  min-height: 38px;
+  border-radius: 7px;
+  background: #ffffff10;
+  font: 500 14px/1 var(--font-mono);
+}
+.octo-moves .is-done {
+  color: var(--accent);
+}
+.octo-moves [aria-current="step"] {
+  color: #09241d;
+  background: var(--accent);
+}
+.octo-solution p {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.52;
+}
+.octo-solution details {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.octo-solution summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.octo-loading {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #081b29;
-  color: var(--octo-amber);
-  font-size: 13px;
-  z-index: 4;
+  gap: 18px;
+  text-align: center;
+  background: radial-gradient(ellipse at 78% 0%, #136b72, #032c3c 54%, #02161e);
 }
 .octo-loading i {
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--octo-amber);
-  transform: rotate(45deg);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid #dcffed45;
+  border-top-color: var(--accent);
+  animation: octo-spin 1s linear infinite;
 }
-.octo-announcement {
+.octo-loading p {
+  margin: 0 20px;
+}
+.octo-loading button {
+  color: #0d302c;
+  background: var(--accent);
+  border-radius: 30px;
+  padding: 12px 24px;
+}
+.octo-live {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  pointer-events: none;
+  bottom: calc(111px + var(--octo-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 15px;
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
 }
-@media (min-width: 1500px) {
-  .octo-main {
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
-  .octo-panel {
-    padding: 34px 30px;
-  }
-  .octo-stage-copy {
-    left: 48px;
-    top: 40px;
-  }
-  .octo-header {
-    padding: 26px 48px;
-  }
-  .octo-panel h2 {
-    font-size: 25px;
-  }
-  .octo-net {
-    width: 191px;
-    height: 145px;
-  }
-  .octo-cube-state {
-    padding: 27px 0;
-  }
-  .octo-current {
-    padding: 26px 0;
-  }
-  .octo-moves {
-    margin-bottom: 28px;
-  }
-  .octo-primary {
-    min-height: 47px;
+.octo-live:empty {
+  display: none;
+}
+@keyframes octo-spin {
+  to {
+    transform: rotate(1turn);
   }
 }
-@media (max-width: 1050px) {
-  .octo-main {
-    grid-template-columns: minmax(0, 1fr) 272px;
+
+@media (hover: hover) {
+  .octo-tool:not(:disabled, .octo-play):hover,
+  .octo-moves button:not([aria-current]):hover,
+  .octo-speed-options button:hover,
+  .octo-switch button[aria-pressed="false"]:hover {
+    background: #ddfffa26;
   }
-  .octo-panel {
-    padding: 24px 18px 18px;
-  }
-  .octo-stage-copy {
-    left: 25px;
-  }
-  .octo-stage-copy h2 {
-    font-size: 33px;
-  }
-  .octo-stage-caption {
-    display: none;
-  }
-  .octo-specimen {
-    display: none;
-  }
-  .octo-header {
-    padding: 20px 25px;
-  }
-  .octo-transport {
-    gap: 13px;
-    padding: 15px 23px;
-  }
-  .octo-render-label {
-    display: none;
-  }
-  .octo-view-tools {
-    left: 24px;
-  }
-  .octo-view-tools > span {
-    display: none;
+  .octo .octo-play:hover {
+    background: var(--accent);
+    transform: scale(1.05);
   }
 }
-@media (max-width: 700px) {
+
+@media (max-width: 760px) {
+  .portal-shell:has(.octo) {
+    --octo-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --octo-top: max(16px, env(safe-area-inset-top));
+  }
   .octo {
-    display: block;
-    overflow: auto;
+    --octo-bottom: max(20px, env(safe-area-inset-bottom));
   }
   .octo-header {
-    padding: 17px 20px;
+    flex-wrap: wrap;
+    padding-bottom: 65px;
   }
-  .octo-wordmark {
-    gap: 10px;
+  .octo-header h1 {
+    font-size: 23px;
+    margin-left: 53px;
+    line-height: 42px;
   }
-  .octo-mark {
-    width: 37px;
-    height: 37px;
-    font-size: 29px;
+  .octo-lenses {
+    flex-basis: 100%;
+    margin-top: 15px;
+    gap: 7px;
   }
-  .octo-wordmark h1 {
-    font-size: 20px;
+  .octo-switch {
+    flex: 1;
   }
-  .octo-wordmark p {
-    font-size: 6px;
-    letter-spacing: 1.6px;
+  .octo-switch button {
+    flex: 1;
+    height: 36px;
+    font-size: 12px;
+    padding: 0 5px;
+    gap: 5px;
   }
-  .octo-header-right {
+  .octo .octo-switch svg {
+    width: 14px;
+    height: 14px;
+  }
+  .octo-bar {
+    margin: 5px -5px 0;
     gap: 0;
+    justify-content: space-between;
   }
-  .octo-edition {
+  .octo-extra {
+    display: contents;
+  }
+  .octo-screen {
+    position: fixed;
+    top: var(--octo-top);
+    right: var(--octo-x);
+    gap: 2px;
+  }
+  .octo-screen::before,
+  .octo-bar .octo-extra > button span,
+  .octo-bar .octo-shuffle span {
     display: none;
   }
-  .octo-main {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .octo-stage {
-    height: 550px;
-    min-height: 550px;
-    flex-shrink: 0;
-  }
-  .octo-stage-copy {
-    left: 22px;
-    top: 25px;
-  }
-  .octo-stage-copy > .octo-eyebrow {
-    font-size: 6px;
-    letter-spacing: 1px;
-  }
-  .octo-stage-copy h2 {
-    font-size: 34px;
-    letter-spacing: -1.5px;
-    margin: 14px 0 10px;
-  }
-  .octo-stage-copy > p:last-child {
-    font-size: 9px;
-    line-height: 1.7;
-  }
-  .octo-canvas {
-    top: 70px;
-    bottom: 28px;
-  }
-  .octo-view-tools {
-    left: 20px;
-    bottom: 15px;
-  }
-  .octo-view-tools > span {
-    display: block;
-    font-size: 8px;
-  }
-  .octo-segment button {
-    min-height: 35px;
-    font-size: 10px;
-  }
-  .octo-panel {
-    border-left: 0;
-    border-top: 1px solid var(--octo-line);
-    overflow: visible;
-    padding: 25px 23px;
-  }
-  .octo-panel h2 {
-    margin-top: 17px;
-    font-size: 24px;
-  }
-  .octo-panel-intro {
-    font-size: 12px;
-  }
-  .octo-panel-top .octo-eyebrow {
-    font-size: 8px;
-  }
-  .octo-cube-state {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    padding: 18px 0;
-  }
-  .octo-net {
-    width: 156px;
-    height: 115px;
+  .octo .octo-shuffle {
     margin: 0;
   }
-  .octo-cube-state > div {
-    text-align: left;
-  }
-  .octo-cube-state > div > span {
-    margin: 0 0 9px;
-    font-size: 6px;
-  }
-  .octo-cube-state b {
-    font-size: 10px;
-  }
-  .octo-current {
-    padding: 22px 0;
-  }
-  .octo-current p {
-    max-width: none;
-    font-size: 11px;
-  }
-  .octo-eyebrow {
-    font-size: 8px;
-  }
-  .octo-moves {
-    gap: 6px;
-    margin-bottom: 20px;
-  }
-  .octo-moves button {
-    min-height: 34px;
-    font-size: 11px;
-  }
-  .octo-primary {
-    min-height: 48px;
-    font-size: 12px !important;
-  }
   .octo-shuffle {
-    padding: 18px 0;
-    font-size: 11px !important;
+    order: -1;
   }
-  .octo-about summary {
-    font-size: 10px;
-    padding: 3px 0;
+  .octo-replay {
+    order: -2;
   }
-  .octo-about p {
-    font-size: 11px;
+  .octo button.octo-tool {
+    min-width: 40px;
+    padding: 0 7px;
+    height: 44px;
   }
-  .octo-transport {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 13px 8px;
-    padding: 13px 18px;
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    box-shadow: 0 -8px 25px #10130e70;
+  .octo button.octo-play {
+    height: 50px;
   }
-  .octo-transport-buttons {
-    grid-column: 1;
-    grid-row: 1;
+  .octo-speeds .octo-tool {
+    font-size: 14px;
   }
-  .octo-time {
-    grid-column: 2;
-    text-align: center;
-    font-size: 9px;
+  .octo-scrubber {
+    gap: 12px;
+    height: 42px;
   }
-  .octo-speeds {
-    grid-column: 3;
-    gap: 0;
+  .octo-scrubber time {
+    font-size: 12px;
   }
-  .octo-speeds button {
-    padding: 8px 6px;
+  .octo-solution {
+    max-height: calc(100dvh - 150px - var(--octo-top) - var(--octo-bottom));
   }
-  .octo-transport input {
-    grid-row: 2;
-    grid-column: 1/-1;
-    width: 100%;
-    height: 4px;
-    margin: 4px 0 9px;
+  .octo-player {
+    padding-top: 72px;
   }
-  .octo-transport .octo-icon {
-    width: 25px;
-    height: 35px;
+  .octo-live {
+    bottom: calc(108px + var(--octo-bottom));
   }
-  .octo-transport-play {
-    width: 33px;
-    height: 33px;
-    margin: 0 3px;
-  }
-  .octo-render-label {
+}
+
+@media (max-width: 380px) {
+  .octo .octo-switch svg {
     display: none;
+  }
+  .octo button.octo-tool {
+    min-width: 38px;
+    padding-inline: 5px;
+  }
+  .octo button.octo-play {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-height: 540px) {
+  .portal-shell:has(.octo) {
+    --octo-top: max(8px, env(safe-area-inset-top));
+    --octo-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .octo {
+    --octo-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .octo-player {
+    padding-top: 36px;
+  }
+  .octo-scrubber {
+    height: 29px;
+  }
+  .octo-solution {
+    bottom: calc(86px + var(--octo-bottom));
+    max-height: calc(100dvh - 94px - var(--octo-bottom));
+  }
+  .octo-live {
+    bottom: calc(86px + var(--octo-bottom));
+  }
+  .octo-lenses {
+    margin-top: 4px;
+  }
+}
+
+/* Only move capture and full screen into the transport row when all nine
+   buttons fit, including the widest speed label. */
+@media (min-width: 440px) and (max-height: 540px) {
+  .octo-header {
+    flex-wrap: nowrap;
+    padding-bottom: 30px;
+  }
+  .octo-header h1 {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  .octo-lenses {
+    flex-basis: auto;
+    margin-top: 0;
+  }
+  .octo-switch button {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .octo .octo-switch svg,
+  .octo-bar .octo-shuffle span,
+  .octo-extra > button span {
+    display: none;
+  }
+  .octo-bar {
+    gap: 2px;
+    margin-top: 0;
+  }
+  .octo-screen {
+    position: static;
+  }
+  .octo-extra {
+    margin-left: auto;
+    display: flex;
+  }
+}
+@media (min-width: 440px) and (max-width: 560px) and (max-height: 540px) {
+  .octo .octo-header h1 {
+    display: none;
+  }
+  .octo-lenses {
+    margin-left: 44px;
+  }
+  .octo-screen button:first-child span {
+    display: none;
+  }
+}
+@media (max-height: 300px) {
+  .octo-speed-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    min-width: 184px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .octo * {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-.octo-about button + button {
-  margin: 8px 0 0 8px;
-}
-
-@media (min-width: 701px) and (max-height: 800px) {
-  .octo-header {
-    padding-top: 17px;
-    padding-bottom: 17px;
-  }
-  .octo-main {
-    min-height: 465px;
-  }
-  .octo-panel {
-    padding: 18px 22px;
-  }
-  .octo-panel h2 {
-    margin: 14px 0 6px;
-    font-size: 20px;
-  }
-  .octo-panel-intro {
-    font-size: 10px;
-    line-height: 1.65;
-  }
-  .octo-cube-state {
-    padding: 12px 0;
-  }
-  .octo-net {
-    width: 133px;
-    height: 99px;
-    margin-bottom: 3px;
-  }
-  .octo-current {
-    padding: 13px 0;
-  }
-  .octo-move-heading {
-    margin-bottom: 9px;
-  }
-  .octo-moves {
-    margin-bottom: 13px;
-  }
-  .octo-moves button {
-    padding: 6px 0;
-  }
-  .octo-shuffle {
-    padding: 11px 0;
-  }
-  .octo-about {
-    padding-top: 9px;
-    margin-top: 0;
-  }
-  .octo-transport {
-    padding-top: 12px;
-    padding-bottom: 12px;
+  .octo *,
+  .portal-shell:has(.octo) .portal-nav {
+    transition: none;
+    animation: none;
   }
 }
