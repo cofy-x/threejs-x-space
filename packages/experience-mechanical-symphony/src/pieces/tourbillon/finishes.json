@@ -1,0 +1,23 @@
+{
+  "Index": { "color": "#ffe0b2", "metalness": 0.69, "roughness": 0.225 },
+  "Rose": { "color": "#efb393", "metalness": 0.99, "roughness": 0.145 },
+  "Case": { "color": "#d6997b", "metalness": 0.97, "roughness": 0.34, "map": "Satin", "height": 0.00043 },
+  "Gilt": { "color": "#f3c47d", "metalness": 0.98, "roughness": 0.23 },
+  "Frost": { "color": "#e2ac58", "metalness": 0.97, "roughness": 0.39, "map": "Satin", "height": 0.00062 },
+  "Gold": { "color": "#ffdead", "metalness": 1, "roughness": 0.16 },
+  "Mirror": { "color": "#dde1e6", "metalness": 1, "roughness": 0.165 },
+  "Steel": { "color": "#bcc4cf", "metalness": 0.97, "roughness": 0.34, "map": "Satin", "height": 0.00058 },
+  "Black": { "color": "#242833", "metalness": 0.78, "roughness": 0.32 },
+  "Blue": { "color": "#214887", "metalness": 0.94, "roughness": 0.185, "clearcoat": 0.17 },
+  "Geneva": { "color": "#bac0c7", "metalness": 0.96, "roughness": 0.43, "map": "Cotes", "height": 0.0016 },
+  "Indigo": { "color": "#193158", "metalness": 0.77, "roughness": 0.36, "map": "Cotes", "height": 0.0012 },
+  "Pearl": { "color": "#828694", "metalness": 0.91, "roughness": 0.4, "map": "Pearls", "height": 0.00089 },
+  "Enamel": { "color": "#081c3c", "metalness": 0.39, "roughness": 0.277, "map": "Rays", "height": 0.0014, "clearcoat": 0.22, "clearcoatRoughness": 0.18 },
+  "Inlay": { "color": "#f9ebcf", "metalness": 0.08, "roughness": 0.32 },
+  "Crystal": { "color": "#fcfeff", "metalness": 0, "roughness": 0.055 },
+  "Corundum": { "color": "#ac0035", "metalness": 0.1, "roughness": 0.079, "clearcoat": 0.12 },
+  "Cabochon": { "color": "#23518d", "metalness": 0.1, "roughness": 0.13, "clearcoat": 0.4 },
+  "Hide": { "color": "#162131", "metalness": 0.05, "roughness": 0.44, "map": "Calf", "height": 0.026, "clearcoat": 0.12, "clearcoatRoughness": 0.3 },
+  "Lining": { "color": "#754b36", "metalness": 0, "roughness": 0.69, "map": "Satin", "height": 0.01 },
+  "Thread": { "color": "#7d7e80", "metalness": 0, "roughness": 0.58 }
+}

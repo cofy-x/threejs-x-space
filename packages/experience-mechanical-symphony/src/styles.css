@@ -1,0 +1,170 @@
+@import "./ui/gallery.css";
+@import "./ui/exhibition.css";
+@import "./ui/panels.css";
+
+@font-face {
+  font-family: "OPUS Garamond";
+  src: url("./assets/type/cormorant-garamond.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "OPUS Sans";
+  src: url("./assets/type/variable-dm-sans.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 1000;
+}
+
+@font-face {
+  font-family: "OPUS Mono";
+  src: url("./assets/type/ibm-plex-mono.woff2") format("woff2");
+  font-display: swap;
+}
+
+.opus {
+  --paper: #f8f5ec;
+  --gold: #e7c795;
+  --sub: #c9c6bc;
+  --soft: rgb(255 249 236 / 68%);
+  --rule: rgb(249 242 217 / 23%);
+  --hairline: rgb(249 242 217 / 15%);
+  --serif: "OPUS Garamond", Georgia, serif;
+  --mono: "OPUS Mono", monospace;
+  --edge: min(4.2vw,84px);
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --top: max(3.35vh, env(safe-area-inset-top));
+  --bottom: max(4.5vh, env(safe-area-inset-bottom));
+  --ease: cubic-bezier(.2,.6,.2,1);
+  color-scheme: dark;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #070b0e;
+  color: var(--paper);
+  font: 400 14px/1.45 "OPUS Sans", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+.opus :where(button,a,input,select) { color: inherit; font: inherit; }
+.opus :where(button,a,select) { cursor: pointer; touch-action: manipulation; }
+.opus :where(button,a) { background: none; padding: 0; margin: 0; border: none; text-decoration: none; }
+.opus :where(button,a,select):focus-visible, .opus [role="slider"]:focus-visible, .opus input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.opus :where(h1,h2,h3,p,dl,dd) { margin: 0; font-weight: 400; }
+.opus :where(svg,img) { display: block; flex: none; }
+.opus :is(button,a) { transition: color .23s, opacity .3s, scale .3s var(--ease); }
+.opus :is(button,a):hover { color: var(--gold); }
+.opus :is(button,a):active { scale: .965; }
+.opus button:disabled { opacity: .5; cursor: wait; }
+.opus .op-tool {
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.opus.is-reduced *, .opus.is-reduced *::before, .opus.is-reduced *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+.opus .opus-stage {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity .52s var(--ease);
+}
+.opus .opus-stage canvas { touch-action: none; cursor: grab; outline: none; }
+.opus.is-cover .opus-stage canvas { cursor: default; }
+.opus.is-loading .opus-stage { opacity: .18; }
+.op-first-negative, .op-first-negative img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.op-interface { position: absolute; inset: 0; pointer-events: none; transition: opacity .58s var(--ease); }
+.opus.is-hidden .op-interface, .opus.is-idle .op-interface { opacity: 0; }
+.opus .op-interface :is(button,input,a,select,[role=slider],aside) { pointer-events: auto; }
+.opus.is-idle .op-interface * { pointer-events: none; }
+.opus .op-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-shadow: 0 1px 12px #0006;
+  white-space: nowrap;
+}
+.op-header {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  left: var(--left);
+  right: var(--right);
+  top: var(--top);
+}
+.op-header-tools { display: flex; align-items: center; gap: 25px; }
+.op-header-tools > i, .op-brand > i, .op-index-title > i {
+  background: var(--rule);
+  width: 1px;
+  height: 18px;
+}
+.op-wave {
+  display: inline-flex;
+  flex: none;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.op-wave i { display: block; width: 1.5px; min-height: 2px; background: currentColor; }
+.op-wave.is-on { color: var(--gold); }
+.op-wave.is-on i { animation: op-wave 1.05s alternate-reverse infinite ease-in-out; }
+@keyframes op-wave { 0%,100% { scale: 1 .6; } 25% { scale: 1 1.15; } 60% { scale: 1 .32; } }
+@keyframes op-in { from { opacity: 0; translate: 0 9px; } to { opacity: 1; translate: 0 0; } }
+@keyframes op-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes op-load { 0% { translate: -100%; } 100% { translate: 380%; } }
+.op-loading {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  overflow: hidden;
+  background: #fff1;
+  pointer-events: none;
+}
+.op-loading::before { content: ""; display: block; width: 28%; height: 100%; background: var(--gold); animation: op-load 1.8s ease-in-out infinite; }
+.op-toast, .op-failure {
+  position: absolute;
+  z-index: 3;
+  color: var(--paper);
+  background: #111619f5;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 90%;
+  animation: op-in .38s var(--ease);
+}
+.op-toast { bottom: calc(var(--bottom) + 150px); font-size: 13px; padding: 10px 18px; width: max-content; pointer-events: none; }
+.op-failure { top: 50%; translate: -50% -50%; padding: 32px; width: 380px; max-height: calc(100% - 32px); overflow-y: auto; }
+.op-failure h2 { font: 38px/1 var(--serif); }
+.op-failure p { margin: 16px 0 25px; color: var(--sub); }
+.op-failure > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+@media (max-width: 760px), (max-height: 520px) {
+  .opus { --edge: 5.25vw; --top: max(14px, env(safe-area-inset-top)); --bottom: max(20px,env(safe-area-inset-bottom)); }
+  .opus .op-label { font-size: 10px; gap: 8px; }
+  .op-header-tools { gap: 16px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .opus { --edge: 4vw; --top: max(7px,env(safe-area-inset-top)); --bottom: max(8px,env(safe-area-inset-bottom)); }
+}

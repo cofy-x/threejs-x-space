@@ -1,0 +1,49 @@
+{
+  "axes": {
+    "Drum": [0, 0.875],
+    "Centre": [0, 0],
+    "Third": [-0.6807510309885519, -0.5089970862470861],
+    "Carriage": [0, -0.858],
+    "Fixed": [0, -0.858],
+    "Escape": [0.3264, 0],
+    "Fork": [0.115, 0],
+    "Balance": [0, 0],
+    "Cannon": [0, 0],
+    "Motion": [0.275, 0.02],
+    "Hour": [0, 0],
+    "Winding": [1.125, 0],
+    "Idler": [0.7777111382795421, 0.5996994635022687],
+    "Ratchet": [0, 0.875],
+    "Reserve": [0.897, -0.609],
+    "Leaf": [-0.918, 0.721],
+    "Click": [-0.618, 1.038]
+  },
+  "pairs": {
+    "barrel": ["Drum", "Centre", 80, 10, -0.167],
+    "centre": ["Centre", "Third", 75, 10, -0.265],
+    "third": ["Third", "Carriage", 80, 10, -0.317],
+    "sun": ["Fixed", "Escape", 96, 6, -0.22],
+    "cannon": ["Cannon", "Motion", 12, 36, 0.16],
+    "hour": ["Motion", "Hour", 10, 40, 0.207],
+    "wind": ["Winding", "Idler", 32, 52, 0.112],
+    "click": ["Idler", "Ratchet", 52, 48, 0.112]
+  },
+  "bevel": [10, 30],
+  "ratchetPhase": 0.36,
+  "escapement": {
+    "toothCount": 15,
+    "tipRadius": 0.181,
+    "forkLimit": 0.08726646259971647,
+    "amplitude": 4.25,
+    "liftFraction": 0.046
+  },
+  "hairspring": {
+    "inner": 0.055, "outer": 0.282, "turns": 12.5, "integral": 2.10625,
+    "gauge": 0.0042, "z0": 0.148, "z1": 0.174, "angle": 2.0943951023931953
+  },
+  "mainspring": {
+    "inner": 0.08, "outer": 0.704, "turns": 15, "integral": 6.90,
+    "gauge": 0.0094, "z0": -0.138, "z1": 0.005, "angle": 1.5707963267948966
+  },
+  "reserveTurns": 6
+}

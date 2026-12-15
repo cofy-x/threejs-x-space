@@ -21,6 +21,11 @@ function ExperienceFallback({ theme }: { theme: "dark" | "light" }) {
 
 function RouteFallback() {
   const { pathname, search, hash } = useLocation();
+  if (pathname === "/experiences/turbofan" || pathname === "/experiences/turbofan.html") {
+    const query = new URLSearchParams(search);
+    query.set("piece", "turbofan");
+    return <Navigate to={{ pathname: "/experiences/mechanical-symphony", search: query.toString(), hash }} replace />;
+  }
   const entry = EXPERIENCE_ROUTES.find(({ path }) => pathname === `${path}.html`);
   return <Navigate to={entry ? { pathname: entry.path, search, hash } : "/"} replace />;
 }

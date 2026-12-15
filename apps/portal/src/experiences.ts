@@ -5,7 +5,7 @@ import { CubePreview } from "./components/cube-preview";
 import { LivingInkPreview } from "./components/living-ink-preview";
 import { OrbitalPreview } from "./components/orbital-preview";
 import { RobotPreview } from "./components/robot-preview";
-import { TurbofanPreview } from "./components/turbofan-preview";
+import { OpusPreview } from "./components/opus-preview";
 
 interface ExperienceMetaBase {
   id: string;
@@ -36,23 +36,23 @@ export type ExperienceMeta = ExperienceMetaBase &
 
 export const EXPERIENCES: ExperienceMeta[] = [
   {
-    id: "turbofan",
+    id: "mechanical-symphony",
     number: "01",
-    title: "Turbofan Airflow Simulator",
-    shortTitle: "Turbofan Airflow",
+    title: "OPUS — Mechanical Symphony",
+    shortTitle: "OPUS",
     description:
-      "Inspect a sculpted turbofan cutaway, explore five engine stages, and follow cool bypass air and warm core flow through a simulated spool-up.",
-    path: "/experiences/turbofan",
-    tags: ["Procedural Geometry", "Airflow", "Simulation"],
-    accent: "#3157d5",
+      "Turn a handwheel to set six machines in motion, from a turbofan to a jeweled hummingbird. Hear them play together in the finale.",
+    path: "/experiences/mechanical-symphony",
+    tags: ["Kinematics", "Macro photography", "Web Audio"],
+    accent: "#956432",
     chromeTheme: "dark",
     runtime: "WebGL / R3F",
-    interaction: "Orbit / Simulate",
+    interaction: "Crank / Explore",
     status: "live",
-    preview: TurbofanPreview,
+    preview: OpusPreview,
     load: () =>
-      import("@threejs-x-space/experience-turbofan").then((module) => ({
-        default: module.TurbofanExperience,
+      import("@threejs-x-space/experience-mechanical-symphony").then((module) => ({
+        default: module.MechanicalSymphonyExperience,
       })),
   },
   {

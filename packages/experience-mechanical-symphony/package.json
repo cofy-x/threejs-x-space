@@ -1,0 +1,35 @@
+{
+  "name": "@threejs-x-space/experience-mechanical-symphony",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.tsx",
+      "import": "./src/index.tsx"
+    }
+  },
+  "scripts": {
+    "check:geometry": "node --import ./scripts/register.mjs --test scripts/verify-airfoil-geometry.mjs",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test": "node --import ./scripts/register.mjs --test scripts/verify-airfoil-geometry.mjs scripts/*.test.mjs scripts/*/*.test.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.1.0",
+    "react": "^19.1.0",
+    "react-router-dom": "^7.6.0",
+    "three": "^0.177.0"
+  },
+  "devDependencies": {
+    "@threejs-x-space/config-eslint": "workspace:*",
+    "@threejs-x-space/config-typescript": "workspace:*",
+    "@types/react": "^19.1.0",
+    "@types/three": "^0.177.0",
+    "eslint": "^9.29.0",
+    "meshoptimizer": "0.18.1",
+    "playwright": "1.64.1",
+    "typescript": "^5.8.0"
+  }
+}

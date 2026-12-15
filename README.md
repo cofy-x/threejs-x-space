@@ -18,7 +18,7 @@ The project uses Three.js, React Three Fiber, React, TypeScript, and Vite in a p
 | [04 — Aster — Hangar 04](https://cofy-x.github.io/threejs-x-space/experiences/robot) | Transform four vehicles in a coastal hangar, track individual parts and inspect the mechanism frame by frame. | [Experience notes](packages/experience-robot/README.md) · [Remaster brief in English](packages/experience-robot/docs/remaster-prompt.md) |
 | [03 — Living Ink](https://cofy-x.github.io/threejs-x-space/experiences/living-ink) | Tap and drag to paint flowing pigment, tune the current, and save the artwork as a PNG. | [Experience notes](packages/experience-living-ink/README.md) |
 | [02 — Orbital Playground](https://cofy-x.github.io/threejs-x-space/experiences/orbital) | Launch a probe, preview its trajectory, and chain gravity assists in a miniature planetary system. | [Experience notes and reproduction prompt](packages/experience-orbital/README.md) |
-| [01 — Turbofan Airflow Simulator](https://cofy-x.github.io/threejs-x-space/experiences/turbofan) | Explore a sculpted engine cutaway, switch camera views, and trace airflow with simulated telemetry. | [Experience notes and reproduction prompt](packages/experience-turbofan/README.md) |
+| [01 — OPUS — Mechanical Symphony](https://cofy-x.github.io/threejs-x-space/experiences/mechanical-symphony) | Drive six machines with a handwheel, photograph their inner mechanisms and conduct a mechanical ensemble. | [Exhibition notes](packages/experience-mechanical-symphony/README.md) · [Original prompt in English](packages/experience-mechanical-symphony/docs/original-prompt.md) |
 
 Each experience owns its art direction and primary interaction. The portal provides a consistent collection identity, while responsive behavior, accessibility, and frame stability remain shared expectations. See the [experience design guidance](.x/design.md) for the design and review criteria.
 
@@ -36,7 +36,7 @@ pnpm install
 pnpm dev
 ```
 
-The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `turbofan` as the ID. The `/threejs-x-space/` prefix applies to production builds, not the development server.
+The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
 
 ## Validation
 

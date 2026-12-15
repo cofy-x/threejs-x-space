@@ -11,6 +11,7 @@ const experiencePages: Plugin = {
   generateBundle(_, bundle) {
     const index = bundle["index.html"];
     if (index?.type !== "asset") this.error("Missing Portal index.html");
+    this.emitFile({ type: "asset", fileName: "experiences/turbofan.html", source: index.source });
     for (const { path, status } of EXPERIENCES) {
       if (status !== "live") continue;
       this.emitFile({ type: "asset", fileName: path.slice(1) + ".html", source: index.source });

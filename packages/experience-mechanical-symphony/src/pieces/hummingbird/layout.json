@@ -1,0 +1,53 @@
+{
+  "period": 16,
+  "cabinet": { "width": 4.44, "depth": 2.22, "bottom": -1.943, "top": -0.44 },
+  "axes": {
+    "Barrel": [-1.05, 0.202],
+    "Camshaft": [-1.05, -0.464],
+    "Cylinder": [-1.05, 0.202],
+    "Countershaft": [-1.05, 0.6145],
+    "Intermediate": [-1.05, 0.202],
+    "Takeoff": [-1.05, 0.6145],
+    "Regulator": [-1.05, 0.202]
+  },
+  "pairs": [
+    ["Barrel", "Camshaft", 32, 64, 1.354],
+    ["Camshaft", "Cylinder", 48, 48, 1.071],
+    ["Cylinder", "Countershaft", 48, 12, -1.052],
+    ["Countershaft", "Intermediate", 48, 12, -1.241],
+    ["Intermediate", "Takeoff", 32, 16, -1.453],
+    ["Takeoff", "Regulator", 36, 12, -1.669]
+  ],
+  "spindleX": -1.397,
+  "drum": {
+    "surface": 0.306, "tip": 0.355, "release": 0.1024, "reedHeight": 0.025,
+    "reedLength": 0.414, "spacing": 0.173, "steps": 64
+  },
+  "motor": {
+    "inner": 0.066, "outer": 0.315, "turns": 15, "integral": 3.3614,
+    "gauge": 0.0027, "z0": 1.453, "z1": 1.767, "angle": 1.5707963267948966
+  },
+  "arm": {
+    "bottomY": -0.363, "z": -0.126, "startX": -1.093, "startY": 0.147,
+    "endX": -0.38, "endY": 0.682, "radius": 0.173, "twin": 0.106
+  },
+  "body": {
+    "pin": [-0.198, -0.273, -0.171],
+    "rocker": [0.144, 0.147, 0.194], "crosshead": 0.044, "neck": [0.492, 0.077, 0],
+    "wing": [0.144, 0.147, 0.375], "tail": [-0.598, 0.018, 0],
+    "tip": [1.075, 0.016, 0], "hinge": [0.386, 0.005, 0],
+    "hover": 0.58119, "dip": -0.303, "yaw": -0.087
+  },
+  "flower": {
+    "axis": [-0.69, 0.5, 0.531], "reach": 0.531, "pearl": 0.024,
+    "outer": [5, 0.136, 0, 0.646, 0.128, 0.285],
+    "inner": [5, 0.094, 0.055, 0.51, 0.102, 0.251],
+    "calyx": [5, 0.149, -0.07, 0.421, 0.108, 0.31]
+  },
+  "followers": {
+    "Tail": [-1.247, 0.199, 0.108],
+    "Spread": [-0.821, 0.191, 0.116],
+    "Head": [0.125, 0.193, 0.09],
+    "Bloom": [0.658, 0.185, 0.135]
+  }
+}

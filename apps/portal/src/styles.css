@@ -555,7 +555,6 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-.engine-plate,
 .orbit-plate,
 .ink-plate {
   position: relative;
@@ -577,14 +576,12 @@ button:focus-visible {
   transition: transform 300ms cubic-bezier(.2, .8, .2, 1), box-shadow 300ms cubic-bezier(.2, .8, .2, 1);
 }
 
-.home-hero__visual:hover .engine-plate,
 .home-hero__visual:hover .orbit-plate,
 .home-hero__visual:hover .ink-plate {
   transform: translateY(-5px) rotate(-0.25deg);
   box-shadow: 28px 32px 0 rgba(37, 35, 31, 0.07);
 }
 
-.engine-plate__label,
 .orbit-plate__label,
 .ink-plate__label {
   position: absolute;
@@ -601,73 +598,12 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-.engine-plate svg,
 .orbit-plate svg,
 .ink-plate svg {
   position: absolute;
   inset: 52px 2% 40px;
   width: 96%;
   height: calc(100% - 92px);
-}
-
-.engine-plate__grid line {
-  stroke: #526073;
-  stroke-width: 1;
-}
-
-.engine-plate__axis {
-  stroke: #627085;
-  stroke-dasharray: 4 9;
-  stroke-width: 1;
-}
-
-.engine-plate__engine {
-  transform-origin: center;
-  transition: transform 600ms cubic-bezier(.2, .8, .2, 1);
-}
-
-.home-hero__visual:hover .engine-plate__engine {
-  transform: translateX(8px) scale(1.012);
-}
-
-.engine-plate__flow path {
-  fill: none;
-  stroke-dasharray: 5 18;
-  stroke-linecap: round;
-  stroke-width: 3;
-  animation: airflow 2.4s linear infinite;
-}
-
-.engine-plate__flow--cool path {
-  stroke: #65b8d6;
-}
-
-.engine-plate__flow--hot path {
-  stroke: #ed724b;
-  animation-duration: 1.8s;
-}
-
-.engine-plate__callout path {
-  fill: none;
-  stroke: #738096;
-  stroke-width: 1;
-}
-
-.engine-plate__callout text {
-  fill: #aab5c4;
-  font: 600 11px var(--font-mono);
-  letter-spacing: 0.08em;
-}
-
-.engine-plate__caption {
-  position: absolute;
-  right: 22px;
-  bottom: 16px;
-  margin: 0;
-  color: #9ca7b7;
-  font-family: var(--font-serif);
-  font-size: 13px;
-  font-style: italic;
 }
 
 .orbit-plate {
@@ -1054,10 +990,6 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-@keyframes airflow {
-  to { stroke-dashoffset: -46; }
-}
-
 @keyframes orbit-pulse {
   0%,
   100% {
@@ -1112,7 +1044,6 @@ button:focus-visible {
     max-width: 740px;
   }
 
-  .engine-plate,
   .orbit-plate,
   .ink-plate {
     min-height: 480px;
@@ -1224,14 +1155,12 @@ button:focus-visible {
     border-bottom: 1px solid var(--line);
   }
 
-  .engine-plate,
   .orbit-plate,
   .ink-plate {
     min-height: 320px;
     box-shadow: 10px 12px 0 rgba(37, 35, 31, 0.055);
   }
 
-  .engine-plate__label,
   .orbit-plate__label,
   .ink-plate__label {
     top: 14px;
@@ -1239,7 +1168,6 @@ button:focus-visible {
     left: 14px;
   }
 
-  .engine-plate svg,
   .orbit-plate svg,
   .ink-plate svg {
     inset: 44px 0 30px;
@@ -1247,7 +1175,6 @@ button:focus-visible {
     height: calc(100% - 74px);
   }
 
-  .engine-plate__caption,
   .orbit-plate__caption,
   .ink-plate__caption {
     right: 14px;
@@ -1323,6 +1250,7 @@ button:focus-visible {
   }
 }
 
+.opus-preview,
 .courier-preview,
 .cube-preview,
 .robot-preview,
@@ -1336,6 +1264,7 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
+  .opus-preview,
   .courier-preview,
   .cube-preview,
   .robot-preview,
@@ -1379,3 +1308,6 @@ button:focus-visible {
   .portal-shell:has(.courier) .portal-nav { top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); }
   .portal-shell:has(.courier) .portal-nav__back { min-height: 40px; padding: 0 12px; font-size: 11px; }
 }
+
+/* OPUS supplies its own return link so the lens can use the full viewport. */
+.portal-shell:has(.opus) .portal-nav { display: none; }

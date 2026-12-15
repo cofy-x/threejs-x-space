@@ -26,15 +26,15 @@ importers:
       '@threejs-x-space/experience-living-ink':
         specifier: workspace:*
         version: link:../../packages/experience-living-ink
+      '@threejs-x-space/experience-mechanical-symphony':
+        specifier: workspace:*
+        version: link:../../packages/experience-mechanical-symphony
       '@threejs-x-space/experience-orbital':
         specifier: workspace:*
         version: link:../../packages/experience-orbital
       '@threejs-x-space/experience-robot':
         specifier: workspace:*
         version: link:../../packages/experience-robot
-      '@threejs-x-space/experience-turbofan':
-        specifier: workspace:*
-        version: link:../../packages/experience-turbofan
       react:
         specifier: ^19.1.0
         version: 19.2.8
@@ -202,6 +202,46 @@ importers:
         specifier: ^5.8.0
         version: 5.9.3
 
+  packages/experience-mechanical-symphony:
+    dependencies:
+      '@react-three/fiber':
+        specifier: ^9.1.0
+        version: 9.6.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(three@0.177.0)
+      react:
+        specifier: ^19.1.0
+        version: 19.2.8
+      react-router-dom:
+        specifier: ^7.6.0
+        version: 7.18.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      three:
+        specifier: ^0.177.0
+        version: 0.177.0
+    devDependencies:
+      '@threejs-x-space/config-eslint':
+        specifier: workspace:*
+        version: link:../config-eslint
+      '@threejs-x-space/config-typescript':
+        specifier: workspace:*
+        version: link:../config-typescript
+      '@types/react':
+        specifier: ^19.1.0
+        version: 19.2.17
+      '@types/three':
+        specifier: ^0.177.0
+        version: 0.177.0
+      eslint:
+        specifier: ^9.29.0
+        version: 9.39.5
+      meshoptimizer:
+        specifier: 0.18.1
+        version: 0.18.1
+      playwright:
+        specifier: 1.64.1
+        version: 1.64.1
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+
   packages/experience-orbital:
     dependencies:
       '@react-three/drei':
@@ -269,46 +309,6 @@ importers:
       meshoptimizer:
         specifier: 0.18.1
         version: 0.18.1
-      typescript:
-        specifier: ^5.8.0
-        version: 5.9.3
-
-  packages/experience-turbofan:
-    dependencies:
-      '@react-three/drei':
-        specifier: ^10.1.0
-        version: 10.7.7(@react-three/fiber@9.6.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(three@0.177.0))(@types/react@19.2.17)(@types/three@0.177.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(three@0.177.0)
-      '@react-three/fiber':
-        specifier: ^9.1.0
-        version: 9.6.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(three@0.177.0)
-      '@threejs-x-space/three-utils':
-        specifier: workspace:*
-        version: link:../three-utils
-      '@threejs-x-space/ui':
-        specifier: workspace:*
-        version: link:../ui
-      react:
-        specifier: ^19.1.0
-        version: 19.2.8
-      three:
-        specifier: ^0.177.0
-        version: 0.177.0
-    devDependencies:
-      '@threejs-x-space/config-eslint':
-        specifier: workspace:*
-        version: link:../config-eslint
-      '@threejs-x-space/config-typescript':
-        specifier: workspace:*
-        version: link:../config-typescript
-      '@types/react':
-        specifier: ^19.1.0
-        version: 19.2.17
-      '@types/three':
-        specifier: ^0.177.0
-        version: 0.177.0
-      eslint:
-        specifier: ^9.29.0
-        version: 9.39.5
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
@@ -1178,6 +1178,7 @@ packages:
   eslint@9.39.5:
     resolution: {integrity: sha512-DgZS62aPLXKlnxILS/AYCoRvHaZeXceIzlXPkkGGzJWSow1aEk0lbTlxUSlyjC8jcaKxAdOnTDz+o1JFSBsyjw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'
@@ -1436,6 +1437,16 @@ packages:
   picomatch@4.0.5:
     resolution: {integrity: sha512-RvwwcruNjI1ncT5xRakeyS9Lf8lcItv34KD+aif+VH9kduAyfYBipGh12274xtenIPZ119/R9BdTBa8gAwSh0A==}
     engines: {node: '>=12'}
+
+  playwright-core@1.64.1:
+    resolution: {integrity: sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.64.1:
+    resolution: {integrity: sha512-HCrVhHr5QQuwYoswEUGTb7gGp522yflbv/ST8nF4sFWGuLjQCt17Q/EubpGGSNKYn1tsTCPZxqHhHCfVURu7UA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   postcss@8.5.22:
     resolution: {integrity: sha512-KBDEIpLrvpv16pp3K0Fw+UCoZfopFjjgeB+0tA/aaThfEE74kKDLrgg603YvOWJyg3+WYtyq3xYsQWsIyZlPqQ==}
@@ -2733,6 +2744,12 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.5: {}
+
+  playwright-core@1.64.1: {}
+
+  playwright@1.64.1:
+    dependencies:
+      playwright-core: 1.64.1
 
   postcss@8.5.22:
     dependencies:
