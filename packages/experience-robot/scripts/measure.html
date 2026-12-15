@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Hangar 04 · Render test</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #eef3f7;
+      background: #0c1118;
+    }
+    body { margin: 0; }
+    main { max-width: 62rem; margin: 0 auto; padding: clamp(1.2rem, 5vw, 4rem); }
+    h1 { margin: 0.2em 0; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.04em; }
+    small, label, th { font: 12px/1.5 monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+    small { color: #ff835b; }
+    p { max-width: 44rem; color: #bdc9d4; }
+    form, #session { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+    form { flex-wrap: wrap; margin: 2rem 0; justify-content: start; }
+    label { flex: 1; min-width: 9rem; }
+    button, select, a {
+      box-sizing: border-box;
+      padding: 0.8rem 1.2rem;
+      border-radius: 5px;
+      color: inherit;
+      border: 1px solid #384858;
+      background: #17212b;
+      font: 550 15px/1.25 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    select { display: block; width: 100%; margin-top: 0.45rem; }
+    form button { background: #ff7548; color: #15100e; border-color: transparent; }
+    button:hover, select:hover, a:hover { filter: brightness(1.15); }
+    [hidden] { display: none !important; }
+    #session { position: fixed; inset: 0; padding: 1rem; background: #090e14; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    output, #stop { position: relative; }
+    output { padding: 0.8rem; background: #090e14dc; font: 13px monospace; }
+    #message { color: #ffd2bf; margin: 0; }
+    .summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+      scroll-margin-top: 1rem;
+    }
+    main:has(#results:not([hidden])) > p:last-of-type { display: none; }
+    #results { overflow-x: auto; margin-bottom: 1.5rem; }
+    table { border-collapse: collapse; min-width: 100%; font-variant-numeric: tabular-nums; }
+    td, th { padding: 0.65rem; white-space: nowrap; text-align: right; border-bottom: 1px solid #283745; }
+    td:first-child, th:first-child { text-align: left; padding-left: 0; }
+    th { color: #b4c7d9; }
+    a { display: inline-block; text-decoration: none; }
+    @media (max-width: 760px) {
+      a { white-space: nowrap; }
+      thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      table, tbody { display: block; }
+      tr {
+        display: grid;
+        grid-template-columns: 0.72fr 1fr 0.85fr 1.22fr 1.38fr;
+        align-items: center;
+        border-top: 1px solid #384858;
+        padding: 0.6rem 0 0.9rem;
+      }
+      td { padding: 0; text-align: left; border: 0; font-size: clamp(11px, 3.2vw, 14px); }
+      td:first-child { grid-column: span 2; font-size: 1rem; font-weight: 650; }
+      td:nth-child(2) { grid-column: span 3; text-align: right; color: #ff9975; font-size: 0.9rem; }
+      td:nth-child(n+3)::before {
+        content: attr(data-label);
+        display: block;
+        font: 10px monospace;
+        text-transform: uppercase;
+        color: #a0b2c4;
+        margin: 0.55rem 0 0.15rem;
+      }
+      td:last-child { text-align: right; }
+      form { margin: 1.1rem 0; }
+      form button { width: 100%; }
+      select { padding-inline: 0.7rem 0.35rem; font-size: 16px; }
+    }
+    @media (max-width: 510px) {
+      tr { grid-template-columns: repeat(6, 1fr); }
+      td:nth-child(-n+4) { grid-column: span 3; }
+      td:nth-child(4) { text-align: right; }
+      td:nth-child(n+5) { grid-column: span 2; }
+      td:nth-child(6) { text-align: center; }
+      td { font-size: 14px; }
+    }
+  </style>
+  <main>
+    <small>Aster / Hangar 04</small>
+    <h1>Render test</h1>
+    <p id="timing">
+      Play a complete deployment at 1× in the current window. Each pass uses the cinematic camera with
+      effects on and sound off. The test leaves out loading time and the portal interface.
+    </p>
+    <p id="storage" hidden>
+      Sample four poses to estimate the memory used by WebGL buffers, textures and renderbuffers.
+      This separate test reads graphics state without timing the frames.
+    </p>
+    <p>Keep the tab in front and the window size fixed. Press Escape or Stop to finish early.</p>
+    <form>
+      <label>Measure <select id="test">
+        <option value="timing">Frame rate</option>
+        <option value="storage">Storage</option>
+      </select></label>
+      <label>Machine <select id="machine"><option value="all">All four</option></select></label>
+      <label>Quality <select id="quality"><option value="all">All three</option></select></label>
+      <button type="submit">Start test</button>
+    </form>
+    <div class="summary">
+      <p id="message" role="status"></p>
+      <a id="save" download="hangar-04-results.json" hidden>Save results</a>
+    </div>
+    <div id="results" hidden>
+      <table>
+        <thead><tr>
+          <th>Machine</th><th>Quality</th><th id="first">FPS</th><th id="second">P95 ms</th>
+          <th>Calls</th><th>Triangles</th><th>Buffer</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="timing-notes">
+        FPS uses elapsed time. The 95th percentile includes slow frames. Calls and triangles are medians
+        across all passes per frame. Buffer shows the render size halfway through deployment.
+      </p>
+      <p id="storage-notes" hidden>
+        Still and Move estimate storage at 50% and 60% of the deployment. Calls, triangles and render size
+        describe the still. Save the results for a breakdown at each pose. These estimates exclude the
+        window surface, browser compositor, driver overhead and CPU memory.
+      </p>
+    </div>
+  </main>
+  <div id="session" hidden>
+    <output></output>
+    <button id="stop" type="button">Stop</button>
+  </div>
+  <script type="module" src="./measure.mjs"></script>
+</html>

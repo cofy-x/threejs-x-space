@@ -15,7 +15,7 @@ The project uses Three.js, React Three Fiber, React, TypeScript, and Vite in a p
 | [07 — After Rain](https://cofy-x.github.io/threejs-x-space/experiences/after-rain) | Walk through a Japanese neighborhood at dusk and see lanterns, clouds and wires reflected in the rain-soaked street. | [Experience notes](packages/experience-after-rain/README.md) · [Original prompt in English](packages/experience-after-rain/docs/original-prompt.md) |
 | [06 — Octo's Cube](https://cofy-x.github.io/threejs-x-space/experiences/cube) | Follow a wild octopus at its reef den. Orbit the scene, step through a solve and watch the suckers turn each layer. | [Experience notes](packages/experience-cube/README.md) · [Original prompt in English](packages/experience-cube/docs/original-prompt.md) |
 | [05 — Clockwork Courier](https://cofy-x.github.io/threejs-x-space/experiences/courier) | Guide a little postal robot across mechanical islands, reuse one energy core, and bring a lighthouse back to life. | [Experience notes](packages/experience-courier/README.md) |
-| [04 — Aster Robotics Lab](https://cofy-x.github.io/threejs-x-space/experiences/robot) | Initialize a field robot, calibrate its systems, and explore its mechanical anatomy in an interactive lab. | [Experience notes](packages/experience-robot/README.md) |
+| [04 — Aster — Hangar 04](https://cofy-x.github.io/threejs-x-space/experiences/robot) | Transform four vehicles in a coastal hangar, track individual parts and inspect the mechanism frame by frame. | [Experience notes](packages/experience-robot/README.md) · [Remaster brief in English](packages/experience-robot/docs/remaster-prompt.md) |
 | [03 — Living Ink](https://cofy-x.github.io/threejs-x-space/experiences/living-ink) | Tap and drag to paint flowing pigment, tune the current, and save the artwork as a PNG. | [Experience notes](packages/experience-living-ink/README.md) |
 | [02 — Orbital Playground](https://cofy-x.github.io/threejs-x-space/experiences/orbital) | Launch a probe, preview its trajectory, and chain gravity assists in a miniature planetary system. | [Experience notes and reproduction prompt](packages/experience-orbital/README.md) |
 | [01 — Turbofan Airflow Simulator](https://cofy-x.github.io/threejs-x-space/experiences/turbofan) | Explore a sculpted engine cutaway, switch camera views, and trace airflow with simulated telemetry. | [Experience notes and reproduction prompt](packages/experience-turbofan/README.md) |
@@ -84,6 +84,8 @@ The portal is published at:
 The [GitHub Pages workflow](.github/workflows/deploy-pages.yml) builds and deploys every push to `main`. It can also be started manually from GitHub Actions.
 
 The [Portal build](apps/portal/vite.config.ts) emits a small HTML entry for each live path in the [experience registry](apps/portal/src/experiences.ts). Pages serves these files at the extensionless URLs in the catalog, so opening or refreshing an experience returns HTTP 200. The workflow keeps `404.html` as a fallback for unknown paths.
+
+To test the Pages paths locally after `pnpm build`, run `pnpm --filter @threejs-x-space/portal preview` and open [the production preview](http://localhost:4173/threejs-x-space/). The preview serves the built assets under the same prefix as GitHub Pages.
 
 ## Project status
 

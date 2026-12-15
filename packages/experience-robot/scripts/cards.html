@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hangar 04 · Selector images</title>
+  <style>
+    body { background: #16191d; color: #f5f6f7; font: 16px system-ui; margin: 2em; }
+    h1 { font-size: 1.2em; }
+    main { display: grid; gap: 1em; grid-template-columns: repeat(auto-fit, minmax(min(344px, 100%), 1fr)); }
+    a { color: inherit; }
+    main a { display: grid; justify-items: center; align-content: end; padding: 1em; background: #24292e; }
+    img { margin-block-end: 1em; max-width: 100%; }
+  </style>
+  <h1>Hangar 04 · Selector images</h1>
+  <p>Choose a render to download its transparent WebP. Keep each file in <code>src/assets/cards/</code>.</p>
+  <p>For GPUs without floating-point color attachments, save
+    <a id="reflections" download="bay-reflections.webp">bay-reflections.webp</a> to <code>src/assets/</code>.</p>
+  <main></main>
+  <script type="module" src="./cards.mjs"></script>
+</html>

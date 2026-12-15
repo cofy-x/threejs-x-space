@@ -579,16 +579,14 @@ button:focus-visible {
 
 .home-hero__visual:hover .engine-plate,
 .home-hero__visual:hover .orbit-plate,
-.home-hero__visual:hover .ink-plate,
-.home-hero__visual:hover .robot-plate {
+.home-hero__visual:hover .ink-plate {
   transform: translateY(-5px) rotate(-0.25deg);
   box-shadow: 28px 32px 0 rgba(37, 35, 31, 0.07);
 }
 
 .engine-plate__label,
 .orbit-plate__label,
-.ink-plate__label,
-.robot-plate__label {
+.ink-plate__label {
   position: absolute;
   z-index: 2;
   top: 20px;
@@ -605,8 +603,7 @@ button:focus-visible {
 
 .engine-plate svg,
 .orbit-plate svg,
-.ink-plate svg,
-.robot-plate svg {
+.ink-plate svg {
   position: absolute;
   inset: 52px 2% 40px;
   width: 96%;
@@ -668,32 +665,6 @@ button:focus-visible {
   bottom: 16px;
   margin: 0;
   color: #9ca7b7;
-  font-family: var(--font-serif);
-  font-size: 13px;
-  font-style: italic;
-}
-
-.robot-plate {
-  position: relative;
-  overflow: hidden;
-  min-height: 500px;
-  border: 1px solid #4a626c;
-  background: radial-gradient(ellipse at 50% 35%, #213c48, #101f29 75%);
-  box-shadow: 22px 24px 0 rgba(37, 35, 31, 0.055);
-  transition: transform 300ms cubic-bezier(.2, .8, .2, 1), box-shadow 300ms cubic-bezier(.2, .8, .2, 1);
-}
-
-.robot-plate__label { color: #a5b8bf; }
-.robot-plate__callout path { stroke: #78919b; stroke-width: 1; opacity: 0.6; }
-.robot-plate__callout text { fill: #a1b4bc; font: 500 10px var(--font-mono); letter-spacing: 0.08em; }
-.robot-plate__core { transform-origin: 381px 164px; transition: transform 1s ease; }
-.home-hero__visual:hover .robot-plate__core { transform: rotate(120deg); }
-.robot-plate__caption {
-  position: absolute;
-  right: 22px;
-  bottom: 16px;
-  margin: 0;
-  color: #a5b8bf;
   font-family: var(--font-serif);
   font-size: 13px;
   font-style: italic;
@@ -1255,16 +1226,14 @@ button:focus-visible {
 
   .engine-plate,
   .orbit-plate,
-  .ink-plate,
-  .robot-plate {
+  .ink-plate {
     min-height: 320px;
     box-shadow: 10px 12px 0 rgba(37, 35, 31, 0.055);
   }
 
   .engine-plate__label,
   .orbit-plate__label,
-  .ink-plate__label,
-  .robot-plate__label {
+  .ink-plate__label {
     top: 14px;
     right: 14px;
     left: 14px;
@@ -1272,8 +1241,7 @@ button:focus-visible {
 
   .engine-plate svg,
   .orbit-plate svg,
-  .ink-plate svg,
-  .robot-plate svg {
+  .ink-plate svg {
     inset: 44px 0 30px;
     width: 100%;
     height: calc(100% - 74px);
@@ -1281,8 +1249,7 @@ button:focus-visible {
 
   .engine-plate__caption,
   .orbit-plate__caption,
-  .ink-plate__caption,
-  .robot-plate__caption {
+  .ink-plate__caption {
     right: 14px;
     bottom: 10px;
     font-size: 11px;
@@ -1358,6 +1325,7 @@ button:focus-visible {
 
 .courier-preview,
 .cube-preview,
+.robot-preview,
 .after-rain-preview {
   display: block;
   width: 100%;
@@ -1370,6 +1338,7 @@ button:focus-visible {
 @media (max-width: 700px) {
   .courier-preview,
   .cube-preview,
+  .robot-preview,
   .after-rain-preview { height: 105vw; }
   .courier-preview { object-position: 43% center; }
   .cube-preview { object-position: 54% center; }

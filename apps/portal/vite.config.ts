@@ -18,7 +18,7 @@ const experiencePages: Plugin = {
   },
 };
 
-export default defineConfig(({ command }) => ({
-  base: command === "build" ? "/threejs-x-space/" : "/",
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === "build" || isPreview ? "/threejs-x-space/" : "/",
   plugins: [react(), experiencePages],
 }));

@@ -98,16 +98,16 @@ export const EXPERIENCES: ExperienceMeta[] = [
   {
     id: "robot",
     number: "04",
-    title: "Aster Robotics Lab",
-    shortTitle: "Aster Robotics Lab",
+    title: "Aster — Hangar 04",
+    shortTitle: "Aster — Hangar 04",
     description:
-      "Bring a field robot to life. Explore its mechanical anatomy, calibrate its systems, and prepare it for the unknown.",
+      "Transform four machines in a rain-soaked coastal hangar. Follow a wheel into a shoulder joint or unfold a motorcycle into a mechanical panther.",
     path: "/experiences/robot",
-    tags: ["Procedural Modeling", "Robotics", "Interactive World"],
-    accent: "#a94f28",
+    tags: ["Blender", "Kinematics", "HDR Lighting"],
+    accent: "#c6532e",
     chromeTheme: "dark",
-    runtime: "WebGL / R3F",
-    interaction: "Initialize / Diagnose / Explore",
+    runtime: "WebGL 2 / R3F",
+    interaction: "Transform / Track / Inspect",
     status: "live",
     preview: RobotPreview,
     load: () =>
