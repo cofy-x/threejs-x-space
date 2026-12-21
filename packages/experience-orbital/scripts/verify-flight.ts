@@ -3,6 +3,7 @@ import { Vector3 } from "three";
 import {
   BODIES,
   createFlight,
+  gravityAt,
   GUIDED_PULL,
   LAUNCH_POWER,
   MAX_PULL,
@@ -68,7 +69,10 @@ assert.equal(guided.visitedBodies.size, 3, "Guided flight must visit three disti
 assert.deepEqual([...guided.visitedBodies], ["pelagos", "nyx", "helios"], "The demonstrated itinerary must remain stable.");
 assert.equal(guided.score, 8400, "A clean three-assist mission must award 8400 points.");
 assert.ok(guided.flightTime <= 10, "The guided mission should finish in ten simulation seconds.");
+assert.equal(SIMULATION_STEP, 1 / 120);
+assert.ok(Math.abs(guided.flightTime - 9.625) < 1e-9);
 assert.ok(minimumClearance > 0.2, "The guided route must keep more than 0.2 units beyond every collision shell.");
+assert.ok(Math.abs(minimumClearance - 0.24374176741084866) < 1e-9);
 const guidedResult = snapshot(guided);
 stepFlight(guided);
 assert.deepEqual(snapshot(guided), guidedResult, "Completed flights must not move or repeatedly award the completion bonus.");
@@ -91,12 +95,71 @@ for (const fixture of fixtures) {
   const initial = snapshot(flight);
   const predicted = predictOrbit(flight.position, flight.velocity, flight.visitedBodies);
   assert.deepEqual(snapshot(flight), initial, `${fixture.name}: prediction must not mutate the live flight.`);
-  finish(flight);
+  const crossings: number[][] = [];
+  const samples = [initial.position];
+  let minimum = Infinity;
+  let nearest = "";
+  const marker = new Vector3();
+  function measure() {
+    for (const body of BODIES) {
+      const clearance = flight.position.distanceTo(body.position) - body.radius - PROBE_CLEARANCE;
+      if (clearance < minimum) {
+        marker.copy(flight.position);
+        minimum = clearance;
+        nearest = body.id;
+      }
+    }
+  }
+  measure();
+  let tick = 0;
+  finish(flight, (current) => {
+    tick++;
+    measure();
+    if (current.visitedBodies.size > crossings.length) crossings.push(current.position.toArray());
+    if (tick % 6 === 0 || current.phase !== "flying") samples.push(current.position.toArray());
+  });
   assert.equal(flight.phase, fixture.phase, `${fixture.name}: unexpected flight outcome.`);
   assert.equal(predicted.state, fixture.prediction, `${fixture.name}: incorrect preview safety state.`);
   assert.deepEqual(predicted.points[0], initial.position, `${fixture.name}: preview must start at the launch position.`);
   assert.deepEqual(predicted.points.at(-1), flight.position.toArray(), `${fixture.name}: preview and live endpoints diverged.`);
+  assert.deepEqual(predicted.points, samples, `${fixture.name}: route must follow the actual integrator throughout.`);
+  assert.equal(predicted.outcome, flight.phase, `${fixture.name}: terminal warning must survive earlier flybys.`);
+  assert.deepEqual(predicted.flybys, [...flight.visitedBodies]);
+  assert.deepEqual(predicted.crossings, crossings);
+  assert.equal(predicted.nearest, nearest);
+  assert.equal(predicted.clearance, minimum);
+  assert.deepEqual(predicted.marker, marker);
 }
+
+const retry = launch(GUIDED_PULL);
+retry.visitedBodies.add("pelagos");
+const retained = predictOrbit(retry.position, retry.velocity, retry.visitedBodies);
+assert.deepEqual(retained.flybys, ["nyx", "helios"], "Forecasts must exclude previously awarded flybys.");
+assert.equal(retained.crossings.length, 2);
+assert.deepEqual([...retry.visitedBodies], ["pelagos"]);
+const velocity = retry.velocity.clone().addScaledVector(gravityAt(retry.position, new Vector3()), SIMULATION_STEP);
+stepFlight(retry);
+assert.deepEqual(velocity, retry.velocity, "Gravity Lens must sample the same acceleration as the flight model.");
+
+const boundary = createFlight();
+boundary.phase = "flying";
+boundary.position.copy(BODIES[0].position);
+stepFlight(boundary);
+assert.equal(boundary.phase, "crashed");
+assert.equal(boundary.score, 0, "An immediate collision must take priority over a flyby.");
+boundary.phase = "flying";
+boundary.position.set(18, 0, 0);
+stepFlight(boundary);
+assert.equal(boundary.phase, "escaped");
+assert.equal(boundary.flightTime, 0, "Existing boundary failures must be detected before taking a step.");
+
+const longArc = launch(new Vector3(-.5, -.5, .4));
+const forecast = predictOrbit(longArc.position, longArc.velocity);
+for (let tick = 0; tick < 16 * 120; tick++) stepFlight(longArc);
+assert.equal(forecast.outcome, "flying", "A truncated forecast must not signal escape.");
+assert.equal(forecast.points.length, 321, "Keep the initial point and every sixth step over 16 seconds.");
+assert.deepEqual(forecast.points.at(-1), longArc.position.toArray());
+assert.deepEqual(forecast.flybys, ["pelagos", "helios"]);
 
 const paused = launch(GUIDED_PULL);
 for (let index = 0; index < Math.ceil(2 / SIMULATION_STEP); index += 1) stepFlight(paused);

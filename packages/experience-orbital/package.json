@@ -13,7 +13,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "verify:flight": "node --experimental-strip-types scripts/verify-flight.ts"
+    "verify:flight": "node --experimental-strip-types scripts/verify-flight.ts && node --experimental-strip-types scripts/verify-mission.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.1.0",

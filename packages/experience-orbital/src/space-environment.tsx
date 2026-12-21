@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import type { Sky } from "./sky";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { BODIES } from "./space-config";
@@ -43,24 +43,24 @@ const NEBULA_FRAGMENT_SHADER = `
     float structure = smoothstep(0.22, 0.94, broadDust * 0.68 + fineDust * 0.32);
     float core = pow(max(0.0, dot(direction, normalize(vec3(-0.52, 0.08, 0.85)))), 5.0);
     float darkLane = exp(-pow(latitude * 14.0, 2.0)) * smoothstep(0.42, 0.78, fineDust);
-    vec3 midnight = vec3(0.0015, 0.003, 0.006);
+    vec3 midnight = vec3(0.00075, 0.001, 0.0024);
     vec3 coolDust = vec3(0.018, 0.027, 0.039);
-    vec3 warmCore = vec3(0.065, 0.043, 0.025);
+    vec3 warmCore = vec3(0.036, 0.031, 0.026);
     vec3 color = midnight;
-    color += mix(coolDust, warmCore, core) * band * (0.46 + structure * 1.08);
+    color += mix(coolDust, warmCore, core) * band * (0.06 + structure * structure * .76);
     color *= 1.0 - darkLane * 0.62;
     color += warmCore * core * band * 0.3;
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
-function Nebula({ reducedMotion }: { reducedMotion: boolean }) {
+function Nebula({ sky }: { sky: Sky }) {
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
-  useFrame((_, delta) => {
-    if (!reducedMotion) uniforms.uTime.value += Math.min(delta, 0.05);
+  useFrame(() => {
+    uniforms.uTime.value = sky.time * 0.1;
   });
   return (
-    <mesh scale={110}>
+    <mesh scale={118}>
       <sphereGeometry args={[1, 48, 48]} />
       <shaderMaterial
         vertexShader={NEBULA_VERTEX_SHADER}
@@ -73,9 +73,9 @@ function Nebula({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function ParallaxStars() {
+function ParallaxStars({ sky }: { sky: Sky }) {
   const geometry = useMemo(() => {
-    const count = 2800;
+    const count = 18500;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const color = new THREE.Color();
@@ -86,12 +86,15 @@ function ParallaxStars() {
     };
     for (let index = 0; index < count; index += 1) {
       const theta = random() * Math.PI * 2;
-      const vertical = random() * 2 - 1;
+      const vertical = index % 4 ? random() * 2 - 1 : Math.sin(theta * 2) * 0.51 + (random() - 0.5) * 0.18;
       const radial = Math.sqrt(1 - vertical * vertical);
       const radius = 38 + random() * 55;
-      positions.set([Math.cos(theta) * radial * radius, vertical * radius, Math.sin(theta) * radial * radius], index * 3);
+      positions.set(
+        [Math.cos(theta) * radial * radius, vertical * radius, Math.sin(theta) * radial * radius],
+        index * 3,
+      );
       color.set(index % 13 === 0 ? "#d7b78d" : index % 7 === 0 ? "#b3c5dd" : "#a7b3bd");
-      color.multiplyScalar(0.35 + random() * 0.6);
+      color.multiplyScalar(0.06 + Math.pow(random(), 5) * 1.65);
       colors.set([color.r, color.g, color.b], index * 3);
     }
     const result = new THREE.BufferGeometry();
@@ -100,24 +103,34 @@ function ParallaxStars() {
     return result;
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  const uniforms = useMemo(() => ({ level: { value: 1 } }), []);
+  useFrame(() => {
+    uniforms.level.value = sky.stars;
+  });
   return (
     <points geometry={geometry}>
-      <shaderMaterial vertexColors transparent depthWrite={false} toneMapped={false}
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexColors
+        transparent
+        depthWrite={false}
+        toneMapped={false}
         vertexShader={`
           varying vec3 vColor;
           void main() {
             vColor = color;
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = clamp(100.0 / -mv.z, 0.7, 2.5);
+            gl_PointSize = clamp(1.35 + color.g * 2.8 + 15. / -mv.z, 1., 5.);
           }
         `}
         fragmentShader={`
+          uniform float level;
           varying vec3 vColor;
           void main() {
             float d = length(gl_PointCoord - 0.5);
             float a = 1.0 - smoothstep(0.12, 0.5, d);
-            gl_FragColor = vec4(vColor, a * 0.82);
+            gl_FragColor = vec4(vColor * level, exp(-d*d*25.)*.86*a);
           }
         `}
       />
@@ -125,7 +138,7 @@ function ParallaxStars() {
   );
 }
 
-function AsteroidBelt({ reducedMotion }: { reducedMotion: boolean }) {
+function AsteroidBelt({ sky }: { sky: Sky }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const group = useRef<THREE.Group>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -143,7 +156,7 @@ function AsteroidBelt({ reducedMotion }: { reducedMotion: boolean }) {
             Math.sin(angle) * (4.2 + radiusOffset * 0.8),
           ),
           rotation: new THREE.Euler(index * 0.71, index * 1.13, index * 0.37),
-          scale: 0.012 + random * 0.033,
+          scale: 0.002 + random ** 3 * 0.017,
         };
       }),
     [],
@@ -161,13 +174,13 @@ function AsteroidBelt({ reducedMotion }: { reducedMotion: boolean }) {
     mesh.current.instanceMatrix.needsUpdate = true;
   }, [asteroids, dummy]);
 
-  useFrame((_, delta) => {
-    if (group.current && !reducedMotion) group.current.rotation.y += delta * 0.003;
+  useFrame(() => {
+    if (group.current) group.current.rotation.y = 0.18 + sky.time * 0.002;
   });
 
   return (
     <group ref={group} position={BODIES[0].position} rotation={[0.32, 0.18, -0.24]}>
-      <instancedMesh ref={mesh} args={[undefined, undefined, asteroids.length]} castShadow>
+      <instancedMesh ref={mesh} args={[undefined, undefined, asteroids.length]}>
         <dodecahedronGeometry args={[1, 0]} />
         <meshStandardMaterial color="#7e756b" roughness={0.95} metalness={0.05} />
       </instancedMesh>
@@ -175,41 +188,20 @@ function AsteroidBelt({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function PelagosMoon({ reducedMotion }: { reducedMotion: boolean }) {
-  const orbit = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (orbit.current && !reducedMotion) orbit.current.rotation.y += Math.min(delta, 0.05) * 0.08;
-  });
-  return (
-    <group ref={orbit} position={BODIES[2].position} rotation={[0.65, 0, 0.2]}>
-      <mesh position={[1.55, 0, 0]} castShadow>
-        <icosahedronGeometry args={[0.16, 2]} />
-        <meshStandardMaterial color="#b5a9a0" roughness={0.9} />
-      </mesh>
-    </group>
-  );
-}
-
-export function SpaceEnvironment({ reducedMotion }: { reducedMotion: boolean }) {
+export function SpaceEnvironment({ sky }: { sky: Sky }) {
+  const moon = useRef<THREE.Mesh>(null);
+  useFrame(() => moon.current?.position.copy(sky.moon));
   return (
     <>
-      <color attach="background" args={["#030207"]} />
-
-      <Nebula reducedMotion={reducedMotion} />
-      <ParallaxStars />
-      <hemisphereLight args={["#a6c0d1", "#14161a", 0.28]} />
-      <ambientLight intensity={0.12} color="#bcc6cf" />
-      <AsteroidBelt reducedMotion={reducedMotion} />
-      <PelagosMoon reducedMotion={reducedMotion} />
+      <color attach="background" args={["#020306"]} />
+      <Nebula sky={sky} />
+      <ParallaxStars sky={sky} />
+      <AsteroidBelt sky={sky} />
+      <mesh ref={moon}>
+        <icosahedronGeometry args={[0.092, 4]} />
+        <meshStandardMaterial color="#8f8880" flatShading roughness={0.93} />
+      </mesh>
+      <hemisphereLight args={["#c1d7ff", "#141823", 0.075]} />
     </>
-  );
-}
-
-export function SpacePostprocessing() {
-  return (
-    <EffectComposer multisampling={0}>
-      <Bloom luminanceThreshold={1.1} luminanceSmoothing={0.35} intensity={0.38} mipmapBlur />
-      <Vignette eskil={false} offset={0.16} darkness={0.38} />
-    </EffectComposer>
   );
 }

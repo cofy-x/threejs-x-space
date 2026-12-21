@@ -1,134 +1,700 @@
-.orbital-experience {
-  --orbital-ink: #f1eee5;
-  --orbital-muted: #99a5af;
-  --orbital-line: #c3d1da24;
-  --orbital-gold: #eac58a;
+.gt {
+  --amber: #ffcd80;
+  --paper: #f8f4ec;
+  --mono: var(--font-mono, monospace);
+  --edge: clamp(22px, 4.4vw, 80px);
+  --rule: 1px solid #adc4db42;
   position: relative;
-  min-height: 0;
-  overflow: auto;
-  background: #050a11;
-  color: var(--orbital-ink);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #020408;
+  color: var(--paper);
+  color-scheme: dark;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
 }
-.orbital-stage { position: relative; height: 100%; min-height: 640px; isolation: isolate; }
-.orbital-stage::before {
-  position: absolute; z-index: 1; inset: 0; pointer-events: none; content: "";
-  background: linear-gradient(90deg, #050a1159, transparent 40%), linear-gradient(0deg, #050a11 0%, #050a11d9 13%, transparent 32%, transparent 80%, #050a113d);
+.gt-expanded,
+.gt.clean {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
 }
-.orbital-canvas { position: absolute; z-index: 0; inset: 0; cursor: grab; }
-.orbital-canvas:active { cursor: grabbing; }
-.orbital-header, .orbital-itinerary, .orbital-viewbar, .orbital-deck { position: absolute; z-index: 2; }
-.orbital-header { top: 42px; left: 4%; pointer-events: none; }
-.orbital-kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 20px; color: #b1bfc7; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
-.orbital-kicker > span { width: 5px; height: 5px; border-radius: 50%; background: var(--orbital-gold); }
-.orbital-header h1 { margin: 0; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: clamp(44px, 4.6vw, 70px); font-weight: 400; line-height: .96; letter-spacing: -.045em; }
-.orbital-header h1 span { display: block; color: #d0d9df; font-style: italic; }
-.orbital-intro { margin: 20px 0 0; color: var(--orbital-muted); font-size: 12px; line-height: 1.75; }
-.orbital-itinerary { top: 42px; right: 4%; width: 202px; pointer-events: none; }
-.orbital-itinerary__heading { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--orbital-line); }
-.orbital-itinerary__heading > span { color: #c0c8ce; text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
-.orbital-itinerary__heading > strong { font-family: ui-monospace, monospace; font-size: 21px; font-weight: 400; }
-.orbital-itinerary__heading small { color: var(--orbital-muted); font-size: 10px; }
-.orbital-itinerary ol { list-style: none; margin: 0; padding: 0; }
-.orbital-itinerary li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--orbital-line); }
-.orbital-itinerary li > div { display: grid; gap: 3px; }
-.orbital-itinerary li strong { font-size: 12px; font-weight: 500; }
-.orbital-itinerary li div > span { color: var(--orbital-muted); font-size: 10px; }
-.orbital-world { width: 23px; height: 23px; flex-shrink: 0; border-radius: 50%; box-shadow: inset -7px -2px 9px #000b; }
-.orbital-world--pelagos { background: radial-gradient(ellipse at 30% 30%, #a4b7ac, #4b7d99 40%, #214665 80%); }
-.orbital-world--nyx { background: radial-gradient(ellipse at 30% 30%, #da9e71, #9b6348 45%, #482f28); }
-.orbital-world--helios { background: radial-gradient(ellipse at 35% 35%, #f5d597, #d58a43 60%, #9c4a2b); box-shadow: none; }
-.orbital-itinerary__check { margin-left: auto; color: #87939d; font-family: ui-monospace, monospace; font-size: 10px; }
-.orbital-itinerary .is-visited .orbital-itinerary__check { color: #a4d6bd; font-size: 15px; }
-.orbital-itinerary > p { color: #8d9aa5; font-size: 10px; margin-top: 14px; }
-.orbital-viewbar { bottom: 206px; right: 4%; left: 4%; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.orbital-viewbar__caption { color: #7d8d99; text-transform: uppercase; letter-spacing: .17em; font-size: 9px; }
-.orbital-camera { display: flex; gap: 3px; padding: 4px; border: 1px solid var(--orbital-line); border-radius: 8px; background: #08101bbd; pointer-events: auto; }
-.orbital-camera button { border: 0; border-radius: 4px; padding: 10px 16px; background: transparent; color: #b4c0c8; cursor: pointer; font: inherit; font-size: 11px; min-height: 38px; }
-.orbital-camera button[aria-pressed="true"] { background: #c3d1da18; color: #fff6e6; }
-.orbital-camera button:disabled { opacity: .42; cursor: default; }
-.orbital-deck { right: 4%; left: 4%; bottom: 22px; border-top: 1px solid #c3d1da38; }
-.orbital-deck__main { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 96px; padding: 18px 0; }
-.orbital-phase { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; color: var(--orbital-gold); font-size: 11px; font-weight: 500; }
-.orbital-signal { width: 5px; height: 5px; border-radius: 50%; background: var(--orbital-gold); }
-.orbital-signal--crashed, .orbital-signal--escaped, .orbital-signal--aiming-danger { background: #ea947c; }
-.orbital-signal--complete, .orbital-signal--aiming-assist { background: #a4d6bd; }
-.orbital-guide__copy { margin: 0; color: #c4ccd0; font-size: 13px; line-height: 1.6; }
-.orbital-actions { display: flex; align-items: center; gap: 20px; }
-.orbital-launch { display: flex; align-items: center; justify-content: space-between; gap: 30px; min-width: 188px; min-height: 50px; padding: 0 20px; border: 1px solid #f0d5a5; border-radius: 5px; background: var(--orbital-gold); color: #231d14; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 180ms; }
-.orbital-launch:hover { background: #f4d9ae; }
-.orbital-launch:disabled { opacity: .45; cursor: default; }
-.orbital-reset { min-height: 44px; border: 0; padding: 0 6px; background: none; color: #aab5bd; font: inherit; font-size: 11px; cursor: pointer; }
-.orbital-reset:hover { color: #fff6e6; }
-.orbital-experience button { -webkit-tap-highlight-color: transparent; }
-.orbital-experience button:focus-visible { outline: 2px solid #f0d5a5; outline-offset: 4px; }
-.orbital-deck__foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--orbital-line); padding-top: 20px; }
-.orbital-telemetry { display: flex; margin: 0; gap: 34px; }
-.orbital-telemetry > div { display: flex; align-items: baseline; gap: 12px; }
-.orbital-telemetry dt { color: #8a9aa6; font-size: 10px; }
-.orbital-telemetry dd { margin: 0; color: #d9e1e4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-variant-numeric: tabular-nums; }
-.orbital-telemetry dd span { color: #8a9aa6; font-size: 10px; }
-.orbital-help { display: grid; gap: 6px; margin: 0; text-align: right; font-size: 10px; color: #99a8b3; }
-.orbital-help small { font-size: 9px; color: #83929d; }
-.orbital-loading { width: 280px; padding: 20px; color: #f1eee5; background: #080f19ee; border: 1px solid #c3d1da24; border-radius: 6px; font-size: 13px; text-align: center; }
-.orbital-loading span { display: block; margin-top: 8px; color: #9aaab6; font-size: 11px; }
-.orbital-body-label { display: grid; gap: 5px; pointer-events: none; white-space: nowrap; border-left: 1px solid #c4d6df6b; padding-left: 10px; }
-.orbital-body-label strong { color: #d8e1e4; font-family: ui-monospace, monospace; font-size: 9px; text-transform: uppercase; letter-spacing: .17em; font-weight: 400; }
-.orbital-body-label span { color: #8b9ba8; font-size: 8px; letter-spacing: .03em; }
-@media (max-width: 1100px) and (min-width: 761px) {
-  .orbital-header { top: 30px; }
-  .orbital-header h1 { font-size: 49px; }
-  .orbital-intro { font-size: 11px; }
-  .orbital-itinerary { top: 30px; width: 170px; }
-  .orbital-telemetry { gap: 20px; }
-  .orbital-telemetry > div { gap: 7px; }
-  .orbital-help > span { max-width: 215px; line-height: 1.5; }
+.gt canvas {
+  display: block;
+  touch-action: none;
 }
-@media (max-width: 760px) {
-  .orbital-stage { min-height: 780px; }
-  .orbital-canvas canvas, .orbital-canvas > div { touch-action: pan-y !important; }
-  .orbital-header { top: 25px; left: 22px; }
-  .orbital-kicker { font-size: 8px; letter-spacing: .1em; margin-bottom: 14px; }
-  .orbital-header h1 { font-size: 41px; }
-  .orbital-header h1 span { display: inline; margin-left: 9px; }
-  .orbital-intro { font-size: 11px; line-height: 1.65; margin-top: 12px; }
-  .orbital-intro br { display: none; }
-  .orbital-intro br::after { content: " "; }
-  .orbital-itinerary { top: 153px; left: 22px; right: 22px; width: auto; }
-  .orbital-itinerary__heading { padding-bottom: 9px; }
-  .orbital-itinerary__heading > span { font-size: 9px; }
-  .orbital-itinerary__heading > strong { font-size: 16px; }
-  .orbital-itinerary ol { display: flex; justify-content: space-between; gap: 9px; }
-  .orbital-itinerary li { border: 0; gap: 7px; padding: 12px 0; }
-  .orbital-itinerary li strong { font-size: 10px; }
-  .orbital-itinerary li div > span { font-size: 8px; }
-  .orbital-itinerary__check { font-size: 8px; }
-  .orbital-world { width: 18px; height: 18px; }
-  .orbital-itinerary > p { display: none; }
-  .orbital-viewbar { left: 22px; right: 22px; bottom: 241px; justify-content: center; }
-  .orbital-viewbar__caption { display: none; }
-  .orbital-camera { border-radius: 6px; }
-  .orbital-camera button { min-height: 36px; padding: 7px 20px; font-size: 10px; }
-  .orbital-deck { left: 22px; right: 22px; bottom: 18px; }
-  .orbital-deck__main { display: grid; gap: 16px; padding: 17px 0 15px; min-height: 0; }
-  .orbital-phase { font-size: 10px; margin-bottom: 6px; }
-  .orbital-guide__copy { font-size: 11px; line-height: 1.6; min-height: 35px; }
-  .orbital-actions { flex-direction: row-reverse; gap: 20px; }
-  .orbital-launch { flex: 1; min-width: 0; min-height: 45px; font-size: 11px; }
-  .orbital-reset { padding: 0 12px; }
-  .orbital-deck__foot { display: grid; justify-content: stretch; gap: 13px; padding-top: 13px; }
-  .orbital-telemetry { justify-content: space-between; gap: 10px; }
-  .orbital-telemetry > div { display: grid; gap: 5px; }
-  .orbital-telemetry dt { font-size: 9px; }
-  .orbital-telemetry dd { font-size: 12px; }
-  .orbital-help { text-align: left; }
-  .orbital-help > span { display: none; }
-  .orbital-help small { font-size: 9px; }
-  .orbital-body-label { display: none; }
+.gt :is(button, select) {
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  font: inherit;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 5px;
 }
-@media (max-width: 380px) {
-  .orbital-header h1 { font-size: 35px; }
-  .orbital-kicker { font-size: 7px; }
+.gt :is(button, select):hover,
+.gt button[aria-pressed="true"] {
+  color: var(--amber);
+  background: #ffe0ae14;
 }
-@media (prefers-reduced-motion: reduce) { .orbital-launch { transition: none; } }
+.gt button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gt :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.gt .gt-primary {
+  color: #19130a;
+  background: var(--amber);
+  font-weight: 640;
+  letter-spacing: 0.01em;
+  min-height: 48px;
+  padding: 0 22px;
+}
+.gt .gt-primary:hover {
+  background: #ffe1ac;
+  color: #151009;
+}
+.gt-top,
+.gt-bottom,
+.gt-flight,
+.gt-row,
+.gt-buttons,
+.gt-data,
+.gt-worlds,
+.gt-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gt-top,
+.gt-bottom,
+.gt-flight {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  justify-content: space-between;
+  pointer-events: none;
+  text-shadow: 0 1px 8px black;
+  transition: opacity 0.55s;
+}
+.gt-top > *,
+.gt-bottom > *,
+.gt-flight .gt-row {
+  pointer-events: auto;
+}
+.gt-top {
+  top: clamp(16px, 3.6vh, 44px);
+  z-index: 5;
+}
+.gt .gt-top button,
+.gt-worlds button,
+.gt-data button {
+  font-size: 13px;
+}
+.gt-tools,
+.gt-modes,
+.gt-exit,
+.gt-modes > div,
+.gt-panel,
+.gt-replay,
+.gt .gt-marker,
+.gt-data button {
+  background: #090e17aa;
+  border: var(--rule);
+  backdrop-filter: blur(12px);
+  border-radius: 6px;
+}
+.gt-tools {
+  gap: 1px;
+  padding: 0 3px;
+}
+.gt-tools button {
+  width: 44px;
+}
+.gt-modes > button {
+  padding: 0 16px;
+}
+.gt-modes > button svg:last-child {
+  width: 14px;
+}
+.gt-modes > div {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  background: #080d14f5;
+  padding: 6px;
+  min-width: 172px;
+}
+.gt-modes > div button {
+  justify-content: start;
+}
+.gt-bottom {
+  bottom: clamp(18px, 4.8vh, 58px);
+  gap: 26px;
+}
+.gt-bottom:before {
+  content: "";
+  position: absolute;
+  inset: -140px calc(-1 * var(--edge)) -60px;
+  background: linear-gradient(transparent, #01040aab 76%, #01040acc);
+  z-index: -1;
+}
+.gt-worlds {
+  margin-left: auto;
+  gap: 12px;
+}
+.gt-worlds button {
+  font-size: 13px;
+  letter-spacing: 0.045em;
+  white-space: pre;
+}
+.gt-worlds button:last-child {
+  border-left: var(--rule);
+  border-radius: 0;
+  padding-left: 20px;
+}
+.gt-worlds i {
+  display: block;
+  width: 21px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset -5px -4px 9px 1px #010610d4;
+}
+.gt .pelagos {
+  background: radial-gradient(at 25% 20%, #cff0f8, #3a86ca 35%, #103669 73%);
+}
+.gt .nyx {
+  background: radial-gradient(at 25% 25%, #ffc596, #ba5236 48%, #511d12);
+}
+.gt .helios {
+  background: radial-gradient(at 46% 55%, #fff5be, #ffb43c 64%, #da551b);
+  box-shadow: 0 0 16px #ffb24557;
+}
+.gt-data {
+  gap: clamp(18px, 3vw, 52px);
+  font: 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a7b6c6;
+}
+.gt-data b {
+  display: block;
+  color: var(--paper);
+  font: 15px var(--mono);
+  letter-spacing: 0.02em;
+  margin-top: 8px;
+  text-transform: none;
+}
+.gt-intro {
+  position: absolute;
+  top: 47%;
+  left: var(--edge);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.gt-kicker {
+  font: 11px var(--mono);
+  letter-spacing: 0.17em;
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.gt-kicker span {
+  background: currentColor;
+  width: 34px;
+  height: 1px;
+}
+.gt-intro h1 {
+  font: 300 clamp(44px, 5.65vw, 100px)/1.04 system-ui;
+  letter-spacing: 0.145em;
+  margin: 28px 0 22px -0.055em;
+}
+.gt-intro h1 em {
+  display: block;
+  letter-spacing: -0.04em;
+  font:
+    italic 0.85em/1.13 Georgia,
+    serif;
+  color: #e4d9c8;
+}
+.gt-intro p {
+  font-size: clamp(15px, 1.14vw, 19px);
+  color: #bdc7ce;
+  line-height: 1.68;
+  letter-spacing: 0.015em;
+  margin: 0;
+}
+.gt-buttons {
+  margin-top: 38px;
+  pointer-events: auto;
+  gap: 15px;
+}
+.gt-buttons .gt-primary {
+  gap: 24px;
+  min-height: 54px;
+}
+.gt-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #020409;
+  color: var(--amber);
+  font: 14px var(--mono);
+}
+.gt-flight {
+  bottom: clamp(96px, 15vh, 155px);
+}
+.gt-flight [role="status"] {
+  display: grid;
+  background: linear-gradient(90deg, #0009, transparent);
+  padding: 6px 32px 6px 8px;
+  text-shadow:
+    0 1px 6px black,
+    0 1px 20px black;
+  font-size: 14px;
+}
+.gt-flight strong {
+  text-transform: capitalize;
+  font-weight: 500;
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+.gt-flight .gt-row {
+  background: #02050999;
+  border-radius: 6px;
+}
+.gt .gt-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 9px;
+  min-height: 26px;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.86;
+}
+.gt-reticle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 100%;
+  border: 1px dashed var(--amber);
+  pointer-events: none;
+}
+.gt-legend {
+  position: absolute;
+  top: 95px;
+  left: var(--edge);
+  max-width: min(314px, 88%);
+  font: 12px/1.55 var(--mono);
+  text-shadow: 0 1px 5px black;
+  pointer-events: none;
+}
+.gt-panel,
+.gt-replay {
+  position: absolute;
+  left: var(--edge);
+  padding: 18px;
+  background: #080d16d9;
+  font-size: 13px;
+  overflow: auto;
+}
+.gt-panel {
+  width: 254px;
+  top: 48%;
+  transform: translateY(-50%);
+  max-height: 64%;
+}
+.gt-panel h2 {
+  font:
+    normal 32px Georgia,
+    serif;
+  margin: 0 0 9px;
+}
+.gt-panel small {
+  display: block;
+  font: 11px/1.4 var(--mono);
+  color: #a7bdd0;
+  margin: 6px 0;
+}
+.gt-panel button {
+  padding: 4px 9px;
+  min-height: 34px;
+  text-transform: capitalize;
+  margin: 3px 4px 3px 0;
+  border: var(--rule);
+}
+.gt-panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 35px;
+}
+.gt input {
+  width: 51%;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+.gt-panel .gt-primary {
+  width: 100%;
+  margin-top: 13px;
+}
+.gt-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #ffffff50 1px, transparent 1px), linear-gradient(#ffffff50 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+}
+.gt-replay {
+  bottom: 20px;
+  left: 50%;
+  width: min(600px, 94%);
+  transform: translateX(-50%);
+  padding: 7px 18px;
+}
+.gt-replay .gt-row {
+  justify-content: space-between;
+}
+.gt-replay button,
+.gt-replay select {
+  min-height: 34px;
+}
+.gt-replay select {
+  background: #111a29;
+}
+.gt-replay input {
+  width: 100%;
+}
+.gt.idle.flying :is(.gt-top, .gt-bottom) {
+  opacity: 0.15;
+}
+.gt.idle.flying .gt-flight {
+  opacity: 0.45;
+}
+.gt.idle :is(.gt-top, .gt-bottom, .gt-flight):focus-within {
+  opacity: 1;
+}
+.gt .gt-reveal {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  opacity: 0;
+}
+.gt .gt-reveal:is(:focus-visible, :hover) {
+  opacity: 1;
+}
+@media (max-width: 1100px) {
+  .gt-worlds {
+    gap: 3px;
+  }
+  .gt-worlds button {
+    padding: 3px 6px;
+  }
+  .gt-data {
+    gap: 18px;
+  }
+  .gt-buttons {
+    gap: 5px;
+  }
+  .gt-buttons .gt-primary {
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+  }
+  .gt-intro h1 {
+    font-size: 5.35vw;
+  }
+}
+@media (max-width: 900px) {
+  .gt-worlds span {
+    display: none;
+  }
+  .gt-worlds button,
+  .gt-worlds button:last-child {
+    width: 39px;
+    padding: 0;
+  }
+  .gt-worlds button:has(span) {
+    position: relative;
+  }
+  .gt .gt-buttons {
+    font-size: 13px;
+  }
+  .gt-top .gt-tools button {
+    width: 36px;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  .gt {
+    --edge: 18px;
+  }
+  .gt-top {
+    top: 13px;
+    gap: 4px;
+  }
+  .gt .gt-top button {
+    font-size: 12px;
+    gap: 6px;
+    padding: 0 8px;
+    min-height: 40px;
+  }
+  .gt-top .gt-tools button {
+    width: 35px;
+  }
+  .gt-top svg {
+    width: 17px;
+  }
+  .gt-intro {
+    inset: 13% 0 13%;
+    transform: none;
+    text-align: center;
+  }
+  .gt-kicker {
+    justify-content: center;
+    font-size: 10px;
+  }
+  .gt-kicker span {
+    display: none;
+  }
+  .gt-intro h1 {
+    font-size: clamp(35px, 11vw, 68px);
+    margin: 12px 0;
+  }
+  .gt-intro h1 em {
+    font-size: 0.78em;
+    margin-top: 3px;
+  }
+  .gt-intro p {
+    display: none;
+  }
+  .gt-buttons {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    gap: 6px;
+  }
+  .gt-buttons .gt-primary {
+    min-height: 50px;
+    padding: 0 16px;
+  }
+  .gt-bottom {
+    bottom: 14px;
+    gap: 5px;
+    flex-direction: column-reverse;
+  }
+  .gt-data {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .gt-data b {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .gt-data button {
+    font-size: 11px;
+    gap: 3px;
+    padding: 0 7px;
+  }
+  .gt-worlds {
+    margin: auto;
+    gap: 7px;
+  }
+  .gt-worlds button {
+    width: auto;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .gt-worlds button:not(:last-child) span {
+    display: block;
+    letter-spacing: 0;
+  }
+  .gt-worlds i {
+    width: 15px;
+  }
+  .gt.home .gt-data {
+    display: none;
+  }
+  .gt-flight {
+    bottom: 110px;
+    flex-direction: column;
+    align-items: start;
+  }
+  .gt-flight .gt-row {
+    align-self: center;
+  }
+  .gt-flight strong {
+    font-size: 17px;
+  }
+  .gt-flight [role="status"] {
+    font-size: 12px;
+  }
+  .gt-legend {
+    top: 67px;
+    font-size: 10px;
+  }
+  .gt-panel {
+    top: auto;
+    bottom: 75px;
+    transform: none;
+    max-height: 27%;
+    width: calc(100% - 36px);
+    padding: 10px;
+  }
+  .gt-panel h2 {
+    font-size: 22px;
+    display: inline;
+  }
+  .gt-panel small,
+  .gt-panel p {
+    margin: 3px 0;
+  }
+  .gt-photo {
+    bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    max-height: 32%;
+  }
+  .gt-photo label {
+    font-size: 11px;
+    min-height: 26px;
+  }
+  .gt-photo .gt-toggles,
+  .gt-photo small:last-child {
+    grid-column: 1/-1;
+  }
+  .gt-photo .gt-primary {
+    position: sticky;
+    bottom: 0;
+    grid-column: 1/-1;
+    margin: 0;
+    min-height: 38px;
+  }
+  .gt-replay {
+    font-size: 11px;
+    padding: 7px;
+    bottom: 8px;
+  }
+  .gt-replay .gt-row {
+    gap: 2px;
+  }
+  .gt-replay button,
+  .gt-replay select {
+    padding: 2px 4px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .gt {
+    --edge: 20px;
+  }
+  .gt-top {
+    top: 8px;
+  }
+  .gt-top button,
+  .gt .gt-primary,
+  .gt-buttons .gt-primary {
+    min-height: 35px;
+  }
+  .gt-intro {
+    top: 50%;
+  }
+  .gt-intro p,
+  .gt-kicker {
+    display: none;
+  }
+  .gt-intro h1 {
+    font-size: min(5.6vw, 13vh);
+    margin: 0;
+  }
+  .gt-buttons {
+    margin-top: 15px;
+  }
+  .gt-bottom {
+    bottom: 4px;
+  }
+  .gt-data b {
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .gt-worlds span {
+    display: none;
+  }
+  .gt-worlds button,
+  .gt-worlds button:last-child {
+    padding: 0;
+    width: 36px;
+  }
+  .gt-flight {
+    bottom: 53px;
+  }
+  .gt-flight strong {
+    font-size: 17px;
+  }
+  .gt-legend {
+    top: 52px;
+    font-size: 10px;
+    max-width: 220px;
+  }
+  .gt-panel {
+    top: 54px;
+    bottom: 46px;
+    transform: none;
+    padding: 11px;
+    width: 225px;
+    max-height: none;
+  }
+  .gt-photo {
+    bottom: 5px;
+  }
+  .gt-panel h2 {
+    font-size: 22px;
+  }
+  .gt-panel label {
+    min-height: 27px;
+  }
+  .gt-replay {
+    font-size: 11px;
+    bottom: 5px;
+    padding: 2px 15px;
+  }
+  .gt-replay button,
+  .gt-replay select {
+    min-height: 26px;
+  }
+}
+@media (max-width: 365px) {
+  .gt {
+    --edge: 10px;
+  }
+  .gt-top .gt-tools button {
+    width: 30px;
+  }
+  .gt-worlds {
+    gap: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

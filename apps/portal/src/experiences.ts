@@ -58,16 +58,16 @@ export const EXPERIENCES: ExperienceMeta[] = [
   {
     id: "orbital",
     number: "02",
-    title: "Orbital Playground",
-    shortTitle: "Orbital Playground",
+    title: "ORBITAL — The Grand Tour",
+    shortTitle: "ORBITAL — The Grand Tour",
     description:
-      "Launch a deep-space probe, bend its path around planetary bodies, and chain gravity assists in three dimensions.",
+      "Pilot ASTRA-02 past three worlds. Chart a gravity-bent flight, photograph each encounter and replay the expedition.",
     path: "/experiences/orbital",
     tags: ["WebGL Shaders", "3D Physics", "Postprocessing"],
     accent: "#d88a35",
     chromeTheme: "dark",
     runtime: "WebGL 2 / R3F",
-    interaction: "Orbit / Launch",
+    interaction: "Aim / Launch",
     status: "live",
     preview: OrbitalPreview,
     load: () =>

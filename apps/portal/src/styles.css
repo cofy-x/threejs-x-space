@@ -598,7 +598,6 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-.orbit-plate svg,
 .ink-plate svg {
   position: absolute;
   inset: 52px 2% 40px;
@@ -606,116 +605,18 @@ button:focus-visible {
   height: calc(100% - 92px);
 }
 
-.orbit-plate {
-  position: relative;
-  overflow: hidden;
-  min-height: 500px;
-  border: 1px solid rgba(37, 35, 31, 0.32);
-  background:
-    linear-gradient(rgba(255, 211, 105, 0.5), rgba(255, 211, 105, 0.5)) left top / 20px 1.5px,
-    linear-gradient(rgba(255, 211, 105, 0.5), rgba(255, 211, 105, 0.5)) left top / 1.5px 20px,
-    linear-gradient(rgba(255, 211, 105, 0.5), rgba(255, 211, 105, 0.5)) right bottom / 20px 1.5px,
-    linear-gradient(rgba(255, 211, 105, 0.5), rgba(255, 211, 105, 0.5)) right bottom / 1.5px 20px,
-    #070711;
-  background-repeat: no-repeat;
-  box-shadow: 22px 24px 0 rgba(37, 35, 31, 0.055);
-  transition: transform 300ms cubic-bezier(.2, .8, .2, 1), box-shadow 300ms cubic-bezier(.2, .8, .2, 1);
+.orbit-plate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 66% center;
 }
 
 .orbit-plate__label {
-  color: #aaa4bd;
-}
-
-.orbit-plate__stars circle {
-  fill: #d8d2ef;
-  opacity: 0.58;
-}
-
-.orbit-plate__orbit,
-.orbit-plate__gravity-line {
-  fill: none;
-  stroke: #817b9f;
-  stroke-dasharray: 3 9;
-  stroke-width: 1;
-}
-
-.orbit-plate__gravity-line {
-  stroke: #d98c58;
-  stroke-dasharray: 2 8;
-  opacity: 0.24;
-}
-
-.orbit-plate__sun {
-  transform-origin: 344px 235px;
-  animation: orbit-pulse 3s ease-in-out infinite;
-}
-
-.orbit-plate__trajectory-shadow,
-.orbit-plate__trajectory {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.orbit-plate__trajectory-shadow {
-  stroke: #f58a48;
-  stroke-width: 9;
-  opacity: 0.1;
-}
-
-.orbit-plate__trajectory {
-  stroke: #ffab61;
-  stroke-dasharray: 3 11;
-  stroke-width: 2.5;
-  animation: orbit-trajectory 2.2s linear infinite;
-}
-
-.orbit-plate__ion-trail {
-  fill: none;
-  stroke: #75c5ea;
-  stroke-linecap: round;
-  stroke-width: 5;
-  opacity: 0.3;
-}
-
-.orbit-plate__panel {
-  fill: url(#orbit-solar-panel);
-  stroke: #7293b8;
-  stroke-width: 0.8;
-}
-
-.orbit-plate__panel-grid {
-  fill: none;
-  stroke: #79a2ce;
-  stroke-width: 0.6;
-  opacity: 0.58;
-}
-
-.orbit-plate__body {
-  fill: #cba458;
-  stroke: #f0d99d;
-  stroke-width: 1;
-}
-
-.orbit-plate__dish,
-.orbit-plate__mast {
-  fill: none;
-  stroke: #f4e4bd;
-  stroke-linecap: round;
-  stroke-width: 1.5;
-}
-
-.orbit-plate__sensor {
-  fill: #fff4c9;
-}
-
-.home-hero__visual:hover .orbit-plate__trajectory {
-  stroke-width: 3.2;
-}
-
-.orbit-plate svg text {
-  fill: #8e889f;
-  font: 600 9px var(--font-mono);
-  letter-spacing: 0.13em;
+  color: #e5e8ef;
+  text-shadow: 0 1px 6px #000;
 }
 
 .orbit-plate__caption {
@@ -1168,7 +1069,6 @@ button:focus-visible {
     left: 14px;
   }
 
-  .orbit-plate svg,
   .ink-plate svg {
     inset: 44px 0 30px;
     width: 100%;

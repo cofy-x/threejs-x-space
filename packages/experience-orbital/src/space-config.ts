@@ -26,6 +26,11 @@ export interface OrbitPrediction {
   points: OrbitPoint[];
   state: TrajectoryState;
   marker: THREE.Vector3 | null;
+  nearest: string;
+  clearance: number;
+  flybys: string[];
+  crossings: OrbitPoint[];
+  outcome: FlightPhase;
 }
 
 export const LAUNCH_POINT = new THREE.Vector3(3.8, -1.15, 1.75);
@@ -64,27 +69,32 @@ function flightBoundary(position: THREE.Vector3): "crashed" | "escaped" | null {
   return position.lengthSq() > ESCAPE_RADIUS ** 2 ? "escaped" : null;
 }
 
+// Gravity Lens samples the same vector used by both prediction and flight.
+export function gravityAt(position: THREE.Vector3, out: THREE.Vector3) {
+  let accelerationX = 0;
+  let accelerationY = 0;
+  let accelerationZ = 0;
+  for (const body of BODIES) {
+    const x = body.position.x - position.x;
+    const y = body.position.y - position.y;
+    const z = body.position.z - position.z;
+    const distanceSquared = Math.max(x * x + y * y + z * z, 0.48);
+    const force = (GRAVITY * body.mass) / Math.pow(distanceSquared, 1.5);
+    accelerationX += x * force;
+    accelerationY += y * force;
+    accelerationZ += z * force;
+  }
+  return out.set(accelerationX, accelerationY, accelerationZ);
+}
+
+const acceleration = new THREE.Vector3();
+
 // Prediction and live flight use this identical fixed-step integrator and event order.
 export function stepFlight(flight: OrbitFlight) {
   if (flight.phase !== "flying") return;
   let boundary = flightBoundary(flight.position);
   if (!boundary) {
-    let accelerationX = 0;
-    let accelerationY = 0;
-    let accelerationZ = 0;
-    for (const body of BODIES) {
-      const x = body.position.x - flight.position.x;
-      const y = body.position.y - flight.position.y;
-      const z = body.position.z - flight.position.z;
-      const distanceSquared = Math.max(x * x + y * y + z * z, 0.48);
-      const force = (GRAVITY * body.mass) / Math.pow(distanceSquared, 1.5);
-      accelerationX += x * force;
-      accelerationY += y * force;
-      accelerationZ += z * force;
-    }
-    flight.velocity.x += accelerationX * SIMULATION_STEP;
-    flight.velocity.y += accelerationY * SIMULATION_STEP;
-    flight.velocity.z += accelerationZ * SIMULATION_STEP;
+    flight.velocity.addScaledVector(gravityAt(flight.position, acceleration), SIMULATION_STEP);
     flight.position.addScaledVector(flight.velocity, SIMULATION_STEP);
     flight.flightTime += SIMULATION_STEP;
     boundary = flightBoundary(flight.position);
@@ -115,21 +125,32 @@ export function predictOrbit(position: THREE.Vector3, velocity: THREE.Vector3, v
   flight.visitedBodies = new Set(visitedBodies);
   flight.phase = "flying";
   const points: OrbitPoint[] = [position.toArray()];
+  const crossings: OrbitPoint[] = [];
   let state: TrajectoryState = "safe";
   const marker = new THREE.Vector3();
   let closestClearance = Number.POSITIVE_INFINITY;
+  let nearest = "";
 
-  for (let index = 0; index < PREDICTION_SECONDS / SIMULATION_STEP; index += 1) {
-    const previousAssists = flight.visitedBodies.size;
-    stepFlight(flight);
-    if (flight.visitedBodies.size > previousAssists) state = "assist";
+  function checkApproach() {
     for (const body of BODIES) {
       const clearance = flight.position.distanceTo(body.position) - body.radius - PROBE_CLEARANCE;
       if (clearance < closestClearance) {
         closestClearance = clearance;
+        nearest = body.id;
         marker.copy(flight.position);
       }
     }
+  }
+
+  checkApproach();
+  for (let index = 0; index < PREDICTION_SECONDS / SIMULATION_STEP; index += 1) {
+    const previousAssists = flight.visitedBodies.size;
+    stepFlight(flight);
+    if (flight.visitedBodies.size > previousAssists) {
+      state = "assist";
+      crossings.push(flight.position.toArray());
+    }
+    checkApproach();
     const nextPhase = flight.phase as FlightPhase;
     if ((index + 1) % PREDICTION_SAMPLE_STEPS === 0 || nextPhase !== "flying") {
       points.push(flight.position.toArray());
@@ -137,5 +158,9 @@ export function predictOrbit(position: THREE.Vector3, velocity: THREE.Vector3, v
     if (nextPhase === "crashed") state = "danger";
     if (nextPhase !== "flying") break;
   }
-  return { points, state, marker: Number.isFinite(closestClearance) ? marker : null };
+  return {
+    points, state, marker: Number.isFinite(closestClearance) ? marker : null,
+    nearest, clearance: closestClearance, outcome: flight.phase,
+    flybys: [...flight.visitedBodies].slice(visitedBodies.size), crossings,
+  };
 }
