@@ -1162,6 +1162,7 @@ button:focus-visible {
 .courier-preview,
 .cube-preview,
 .robot-preview,
+.shanghai-preview,
 .suzhou-preview,
 .chongqing-preview,
 .after-rain-preview {
@@ -1178,6 +1179,7 @@ button:focus-visible {
   .courier-preview,
   .cube-preview,
   .robot-preview,
+  .shanghai-preview,
   .suzhou-preview,
   .chongqing-preview,
   .after-rain-preview { height: 105vw; }
