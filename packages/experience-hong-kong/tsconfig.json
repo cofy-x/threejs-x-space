@@ -1,0 +1,5 @@
+{
+  "extends": "@threejs-x-space/config-typescript/react-library.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true },
+  "include": ["src"]
+}

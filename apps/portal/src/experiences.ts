@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { HongKongPreview } from "./components/hong-kong-preview";
 import { ShanghaiPreview } from "./components/shanghai-preview";
 import { SuzhouPreview } from "./components/suzhou-preview";
 import { ChongqingPreview } from "./components/chongqing-preview";
@@ -236,6 +237,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-shanghai").then((module) => ({
         default: module.ShanghaiExperience,
+      })),
+  },
+  {
+    id: "hong-kong",
+    number: "11",
+    title: "Hong Kong — The Last Fare",
+    shortTitle: "Hong Kong",
+    description:
+      "Hong Kong, 1998. Leave a late-night café in a downpour. Take a red taxi down to the harbour and watch a tram pass through the rain.",
+    path: "/experiences/hong-kong",
+    tags: ["First Person", "Wet Reflections", "Spatial Audio"],
+    accent: "#bc4333",
+    chromeTheme: "dark",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Ride / Listen",
+    status: "live",
+    preview: HongKongPreview,
+    load: () =>
+      import("@threejs-x-space/experience-hong-kong").then((module) => ({
+        default: module.HongKongExperience,
       })),
   },
 ];
