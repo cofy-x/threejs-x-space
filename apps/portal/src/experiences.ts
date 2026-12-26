@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { ChongqingPreview } from "./components/chongqing-preview";
 import { AfterRainPreview } from "./components/after-rain-preview";
 import { CourierPreview } from "./components/courier-preview";
 import { CubePreview } from "./components/cube-preview";
@@ -173,6 +174,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-after-rain").then((module) => ({
         default: module.AfterRainExperience,
+      })),
+  },
+  {
+    id: "chongqing",
+    number: "08",
+    title: "Chongqing — River Steps",
+    shortTitle: "Chongqing",
+    description:
+      "Walk down the rain-darkened steps of Yuzhong. Beyond a noodle shop and the roots of an old fig tree, the lane opens onto the Yangtze at dusk.",
+    path: "/experiences/chongqing",
+    tags: ["First Person", "Global Illumination", "Water Shaders"],
+    accent: "#bb542e",
+    chromeTheme: "dark",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Look around",
+    status: "live",
+    preview: ChongqingPreview,
+    load: () =>
+      import("@threejs-x-space/experience-chongqing").then((module) => ({
+        default: module.ChongqingExperience,
       })),
   },
 ];

@@ -15,6 +15,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@threejs-x-space/three-utils": "workspace:*",
     "react": "^19.1.0",
     "three": "^0.177.0"
   },

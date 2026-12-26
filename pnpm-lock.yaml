@@ -17,6 +17,9 @@ importers:
       '@threejs-x-space/experience-after-rain':
         specifier: workspace:*
         version: link:../../packages/experience-after-rain
+      '@threejs-x-space/experience-chongqing':
+        specifier: workspace:*
+        version: link:../../packages/experience-chongqing
       '@threejs-x-space/experience-courier':
         specifier: workspace:*
         version: link:../../packages/experience-courier
@@ -86,6 +89,40 @@ importers:
 
   packages/experience-after-rain:
     dependencies:
+      '@threejs-x-space/three-utils':
+        specifier: workspace:*
+        version: link:../three-utils
+      react:
+        specifier: ^19.1.0
+        version: 19.2.8
+      three:
+        specifier: ^0.177.0
+        version: 0.177.0
+    devDependencies:
+      '@threejs-x-space/config-eslint':
+        specifier: workspace:*
+        version: link:../config-eslint
+      '@threejs-x-space/config-typescript':
+        specifier: workspace:*
+        version: link:../config-typescript
+      '@types/react':
+        specifier: ^19.1.0
+        version: 19.2.17
+      '@types/three':
+        specifier: ^0.177.0
+        version: 0.177.0
+      eslint:
+        specifier: ^9.29.0
+        version: 9.39.5
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+
+  packages/experience-chongqing:
+    dependencies:
+      '@threejs-x-space/three-utils':
+        specifier: workspace:*
+        version: link:../three-utils
       react:
         specifier: ^19.1.0
         version: 19.2.8

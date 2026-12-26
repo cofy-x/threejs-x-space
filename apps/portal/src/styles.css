@@ -461,6 +461,7 @@ button:focus-visible {
 
 .home-showcase {
   min-width: 0;
+  container-type: inline-size;
   touch-action: pan-y;
 }
 
@@ -470,6 +471,14 @@ button:focus-visible {
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 14px;
+}
+
+@container (max-width: 735px) {
+  .home-showcase__header {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+  }
 }
 
 .home-showcase__current {
@@ -1154,6 +1163,7 @@ button:focus-visible {
 .courier-preview,
 .cube-preview,
 .robot-preview,
+.chongqing-preview,
 .after-rain-preview {
   display: block;
   width: 100%;
@@ -1168,6 +1178,7 @@ button:focus-visible {
   .courier-preview,
   .cube-preview,
   .robot-preview,
+  .chongqing-preview,
   .after-rain-preview { height: 105vw; }
   .courier-preview { object-position: 43% center; }
   .cube-preview { object-position: 54% center; }

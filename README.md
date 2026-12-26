@@ -12,6 +12,7 @@ The project uses Three.js, React Three Fiber, React, TypeScript, and Vite in a p
 
 | Experience | Main interaction | Details |
 | :--- | :--- | :--- |
+| [08 — Chongqing — River Steps](https://cofy-x.github.io/threejs-x-space/experiences/chongqing) | Descend through old Yuzhong after a storm and watch a narrow alley open onto the Yangtze at dusk. | [Experience notes](packages/experience-chongqing/README.md) · [Original prompt in English](packages/experience-chongqing/docs/original-prompt.md) |
 | [07 — After Rain](https://cofy-x.github.io/threejs-x-space/experiences/after-rain) | Walk through a Japanese neighborhood at dusk and see lanterns, clouds and wires reflected in the rain-soaked street. | [Experience notes](packages/experience-after-rain/README.md) · [Original prompt in English](packages/experience-after-rain/docs/original-prompt.md) |
 | [06 — Octo's Cube](https://cofy-x.github.io/threejs-x-space/experiences/cube) | Follow a wild octopus at its reef den. Orbit the scene, step through a solve and watch the suckers turn each layer. | [Experience notes](packages/experience-cube/README.md) · [Original prompt in English](packages/experience-cube/docs/original-prompt.md) |
 | [05 — Clockwork Courier](https://cofy-x.github.io/threejs-x-space/experiences/courier) | Guide a little postal robot across mechanical islands, reuse one energy core, and bring a lighthouse back to life. | [Experience notes](packages/experience-courier/README.md) |
@@ -36,7 +37,7 @@ pnpm install
 pnpm dev
 ```
 
-The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
+The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `chongqing`, `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
 
 ## Validation
 
