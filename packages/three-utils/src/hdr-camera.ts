@@ -56,6 +56,16 @@ const soften = /* glsl */ `
   uniform vec2 texel;
   uniform bool first;
   void main() {
+    #ifdef FAST_BLOOM
+    // Two bilinear 2x2 footprints on each diagonal plus the central peak.
+    vec2 t = texel * 1.17;
+    vec3 c = texture2D(source,st).rgb*4.;
+    c += texture2D(source,st+t).rgb;
+    c += texture2D(source,st-t).rgb;
+    c += texture2D(source,st+vec2(-t.x,t.y)).rgb;
+    c += texture2D(source,st+vec2(t.x,-t.y)).rgb;
+    c *= .125;
+    #else
     // Two staggered hexagons avoid the square outline of a tent filter
     // when the headlamps occupy many pixels in a close view.
     vec3 c = 4.*texture2D(source,st).rgb;
@@ -67,6 +77,7 @@ const soften = /* glsl */ `
       c += texture2D(source,st+texel*farTap).rgb;
     }
     c /= 22.;
+    #endif
     if (first) {
       float bright = max(max(c.r,c.g),c.b);
       c *= smoothstep(.36,1.6,bright)/(1.+.027*bright);
@@ -98,8 +109,9 @@ const spread = /* glsl */ `
   }
 `;
 
-const finish = (warp?: string) => /* glsl */ `
+const finish = (warp?: string, grade?: string, scatter?: string) => /* glsl */ `
   ${warp ?? ""}
+  ${grade ?? ""}
   varying vec2 st;
   uniform vec2 pixel;
   uniform vec2 lens;
@@ -168,11 +180,13 @@ const finish = (warp?: string) => /* glsl */ `
     color.r = mix(color.r,texture2D(frame,uv+fringe).r,.58);
     color.b = mix(color.b,texture2D(frame,uv-fringe).b,.58);
     color *= contact(uv);
-    vec3 glow = texture2D(glow1,uv).rgb*.032 + texture2D(glow2,uv).rgb;
-    color += .55*glow;
+    vec3 fine = texture2D(glow1,uv).rgb;
+    vec3 broad = texture2D(glow2,uv).rgb;
+    color += ${scatter ? `${scatter}(fine, broad, -viewPoint(uv).z)` : ".55*(fine*.032+broad)"};
     float sensitivity = texture2D(exposure,vec2(.5)).r;
     color *= sensitivity*(1.-.19*r2);
     vec3 printColor = film(color * mix(vec3(.923,1.,1.056),vec3(1.),smoothstep(.023,.23,color.g)));
+    ${grade ? "printColor = gradeFilm(printColor, r2);" : ""}
     float grain = random(gl_FragCoord.xy+phase)-.5;
     printColor += grain*.018;
     gl_FragColor = vec4(printColor,1.);
@@ -184,11 +198,20 @@ function buffer(width = 1, height = 1) {
 }
 
 /** An experience may distort the final sample coordinates in the same pass.
- * Supply GLSL defining vec2 warpLens(vec2 uv, vec2 pixel) and its uniforms. */
+ * Supply GLSL defining vec2 warpLens(vec2 uv, vec2 pixel) for distortion
+ * or vec3 gradeFilm(vec3 color, float radiusSquared) for a print grade.
+ * An optional scatter function in the grade source receives the fine and
+ * broad bloom colours and the axial distance before exposure. */
 export function createCameraPipeline(
   renderer: WebGLRenderer,
   samples: number,
-  lens?: { shader: string; uniforms: Record<string, { value: unknown }> },
+  lens?: {
+    shader?: string;
+    grade?: string;
+    scatter?: string;
+    fastBloom?: boolean;
+    uniforms: Record<string, { value: unknown }>;
+  },
 ) {
   const frame = new WebGLRenderTarget(1, 1, {
     type: HalfFloatType,
@@ -220,8 +243,17 @@ export function createCameraPipeline(
     seconds: { value: 30 },
   };
   const adapt = new ShaderMaterial({ vertexShader: quad, fragmentShader: expose, uniforms: adaptation });
-  const filter = { source: { value: frame.texture }, first: { value: true }, texel: { value: new Vector2() } };
-  const blur = new ShaderMaterial({ vertexShader: quad, fragmentShader: soften, uniforms: filter });
+  const filter = {
+    source: { value: frame.texture },
+    first: { value: true },
+    texel: { value: new Vector2() },
+  };
+  const blur = new ShaderMaterial({
+    vertexShader: quad,
+    fragmentShader: soften,
+    uniforms: filter,
+    defines: lens?.fastBloom ? { FAST_BLOOM: 1 } : {},
+  });
   const combine = {
     fine: { value: frame.texture },
     coarse: { value: frame.texture },
@@ -242,7 +274,7 @@ export function createCameraPipeline(
   };
   const grade = new ShaderMaterial({
     vertexShader: quad,
-    fragmentShader: finish(lens?.shader),
+    fragmentShader: finish(lens?.shader, lens?.grade, lens?.scatter),
     uniforms: { ...image, ...lens?.uniforms },
   });
   const plane = new Mesh(geometry, measureLight);
@@ -266,9 +298,11 @@ export function createCameraPipeline(
       }
       for (const { out, fine } of halos) out.setSize(fine.width, fine.height);
     },
-    capture(world: Scene, eye: PerspectiveCamera) {
+    capture(world: Scene, eye: PerspectiveCamera, composite?: () => void) {
       renderer.setRenderTarget(frame);
       renderer.render(world, eye);
+      // Allow refractive surfaces to sample the lit frame before metering and bloom.
+      composite?.();
       pass(measureLight, meter);
       let source = frame;
       for (const target of bloom) {

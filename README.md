@@ -12,6 +12,7 @@ The project uses Three.js, React Three Fiber, React, TypeScript, and Vite in a p
 
 | Experience | Main interaction | Details |
 | :--- | :--- | :--- |
+| [11 — Hong Kong — The Last Fare](https://cofy-x.github.io/threejs-x-space/experiences/hong-kong) | Walk a neon street in the rain in 1998, then ride a red cab to Victoria Harbour. | [Experience notes](packages/experience-hong-kong/README.md) · [Original prompt in English](packages/experience-hong-kong/docs/original-prompt.md) |
 | [10 — Shanghai — The Long Summer](https://cofy-x.github.io/threejs-x-space/experiences/shanghai) | Walk a shikumen lane in 1996. See a bicycle shadow on cotton as a father comes home. | [Experience notes](packages/experience-shanghai/README.md) · [Original prompt in English](packages/experience-shanghai/docs/original-prompt.md) |
 | [09 — Suzhou — Rain at Six](https://cofy-x.github.io/threejs-x-space/experiences/suzhou) | Step out of a lane into the morning rain and follow a sculling boat under a stone bridge. | [Experience notes](packages/experience-suzhou/README.md) · [Original prompt in English](packages/experience-suzhou/docs/original-prompt.md) |
 | [08 — Chongqing — River Steps](https://cofy-x.github.io/threejs-x-space/experiences/chongqing) | Descend through old Yuzhong after a storm and watch a narrow alley open onto the Yangtze at dusk. | [Experience notes](packages/experience-chongqing/README.md) · [Original prompt in English](packages/experience-chongqing/docs/original-prompt.md) |
@@ -39,7 +40,7 @@ pnpm install
 pnpm dev
 ```
 
-The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `shanghai`, `suzhou`, `chongqing`, `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
+The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `hong-kong`, `shanghai`, `suzhou`, `chongqing`, `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
 
 ## Validation
 
