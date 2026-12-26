@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { ShanghaiPreview } from "./components/shanghai-preview";
 import { SuzhouPreview } from "./components/suzhou-preview";
 import { ChongqingPreview } from "./components/chongqing-preview";
 import { AfterRainPreview } from "./components/after-rain-preview";
@@ -215,6 +216,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-suzhou").then((module) => ({
         default: module.SuzhouExperience,
+      })),
+  },
+  {
+    id: "shanghai",
+    number: "10",
+    title: "Shanghai — The Long Summer",
+    shortTitle: "Shanghai",
+    description:
+      "Shanghai, 1996. Step out of a cool passage into the last heat of the day. A bicycle bell rings behind the washing.",
+    path: "/experiences/shanghai",
+    tags: ["First Person", "Cloth Physics", "Global Illumination"],
+    accent: "#a04728",
+    chromeTheme: "dark",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Listen / Sit",
+    status: "live",
+    preview: ShanghaiPreview,
+    load: () =>
+      import("@threejs-x-space/experience-shanghai").then((module) => ({
+        default: module.ShanghaiExperience,
       })),
   },
 ];
