@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { SuzhouPreview } from "./components/suzhou-preview";
 import { ChongqingPreview } from "./components/chongqing-preview";
 import { AfterRainPreview } from "./components/after-rain-preview";
 import { CourierPreview } from "./components/courier-preview";
@@ -194,6 +195,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-chongqing").then((module) => ({
         default: module.ChongqingExperience,
+      })),
+  },
+  {
+    id: "suzhou",
+    number: "09",
+    title: "Suzhou — Rain at Six",
+    shortTitle: "Suzhou",
+    description:
+      "Walk past a breakfast shop opening in the rain. From the crest of a stone bridge, watch a sculling boat slip through the reflections of the old town.",
+    path: "/experiences/suzhou",
+    tags: ["First Person", "Water Shaders", "Spatial Audio"],
+    accent: "#40675c",
+    chromeTheme: "dark",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Look around",
+    status: "live",
+    preview: SuzhouPreview,
+    load: () =>
+      import("@threejs-x-space/experience-suzhou").then((module) => ({
+        default: module.SuzhouExperience,
       })),
   },
 ];

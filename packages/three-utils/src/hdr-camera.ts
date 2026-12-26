@@ -98,7 +98,8 @@ const spread = /* glsl */ `
   }
 `;
 
-const finish = /* glsl */ `
+const finish = (warp?: string) => /* glsl */ `
+  ${warp ?? ""}
   varying vec2 st;
   uniform vec2 pixel;
   uniform vec2 lens;
@@ -161,6 +162,7 @@ const finish = /* glsl */ `
     float r2 = dot(square,square);
     // Keep even the corners of a square viewport inside the source frame.
     vec2 uv = .5+.5*p*(.952+.047*r2/dot(ratio,ratio));
+    ${warp ? "uv = warpLens(uv, pixel);" : ""}
     vec2 fringe = p*pixel*.54*r2;
     vec3 color = texture2D(frame,uv).rgb;
     color.r = mix(color.r,texture2D(frame,uv+fringe).r,.58);
@@ -181,7 +183,13 @@ function buffer(width = 1, height = 1) {
   return new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: false });
 }
 
-export function createCameraPipeline(renderer: WebGLRenderer, samples: number) {
+/** An experience may distort the final sample coordinates in the same pass.
+ * Supply GLSL defining vec2 warpLens(vec2 uv, vec2 pixel) and its uniforms. */
+export function createCameraPipeline(
+  renderer: WebGLRenderer,
+  samples: number,
+  lens?: { shader: string; uniforms: Record<string, { value: unknown }> },
+) {
   const frame = new WebGLRenderTarget(1, 1, {
     type: HalfFloatType,
     depthTexture: new DepthTexture(1, 1),
@@ -232,7 +240,11 @@ export function createCameraPipeline(renderer: WebGLRenderer, samples: number) {
     glow1: { value: bloom[0].texture },
     glow2: { value: halos[2].out.texture },
   };
-  const grade = new ShaderMaterial({ vertexShader: quad, fragmentShader: finish, uniforms: image });
+  const grade = new ShaderMaterial({
+    vertexShader: quad,
+    fragmentShader: finish(lens?.shader),
+    uniforms: { ...image, ...lens?.uniforms },
+  });
   const plane = new Mesh(geometry, measureLight);
   plane.frustumCulled = false;
   scene.add(plane);

@@ -1026,14 +1026,13 @@ button:focus-visible {
   }
 
   .home-showcase__controls {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    flex-wrap: wrap;
     justify-self: stretch;
     width: 100%;
   }
 
   .home-showcase__controls button {
-    width: 100%;
+    flex: 1 0 calc((100% - 20px) / 6);
     min-width: 0;
     height: 42px;
   }
@@ -1163,6 +1162,7 @@ button:focus-visible {
 .courier-preview,
 .cube-preview,
 .robot-preview,
+.suzhou-preview,
 .chongqing-preview,
 .after-rain-preview {
   display: block;
@@ -1178,6 +1178,7 @@ button:focus-visible {
   .courier-preview,
   .cube-preview,
   .robot-preview,
+  .suzhou-preview,
   .chongqing-preview,
   .after-rain-preview { height: 105vw; }
   .courier-preview { object-position: 43% center; }

@@ -1,0 +1,43 @@
+/** Quantize active resolution and wait for sustained headroom before
+ * increasing the cost. Slow devices recover at least 80% per axis at rest. */
+export class RenderBudget {
+  scale = 1;
+  private slow = 0;
+  private fast = 0;
+
+  reset() {
+    this.slow = this.fast = 0;
+    this.scale = 1;
+  }
+
+  measure(ms: number, pixels: number, scale: number) {
+    if (scale !== this.scale) return;
+    if (ms > 40) {
+      this.fast = 0;
+      if (++this.slow < 3 && ms < 96) return;
+      const floor = Math.min(1, Math.max(0.33, Math.sqrt(152_000 / pixels)));
+      const target = scale * Math.sqrt(32 / ms);
+      this.scale = Math.min(this.scale, Math.max(floor, Math.round(target * 8) / 8));
+      this.slow = 0;
+    } else {
+      this.slow = 0;
+      if (ms > 21 || scale === 1) this.fast = 0;
+      else if (++this.fast >= 90) {
+        this.scale = Math.min(1, (Math.floor(this.scale * 8) + 1) / 8);
+        this.fast = 0;
+      }
+    }
+  }
+}
+
+export function viewport(width: number, height: number, dpr: number, touch: boolean) {
+  const budget = touch ? 920_000 : 2_073_600;
+  const ratio = Math.min(dpr, touch ? 1.65 : 1.45, Math.sqrt(budget / (width * height)));
+  const aspect = width / height;
+  return {
+    aspect,
+    fov: Math.min(91, Math.max(60, 70 + (1.45 - aspect) * 18)),
+    width: Math.max(1, Math.round(width * ratio)),
+    height: Math.max(1, Math.round(height * ratio)),
+  };
+}

@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8" /><title>Camera review</title>
+<style>
+  * {
+    margin: 0;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+<canvas></canvas>
+<div></div>
+<script type="module">
+  import { start } from "../src/runtime.ts";
+  const canvas = document.querySelector("canvas");
+  const noop = () => {};
+  window.walk = start(
+    canvas,
+    document.querySelector("div"),
+    { ready: noop, error: console.error, active: noop, walking: noop },
+    (step) => {
+      window.advance = (dt) => step(dt, undefined, true);
+      window.step = (time = 0, pose, quality = 0) => {
+        step(time, pose);
+        return [JSON.parse(canvas.dataset.stats), quality ? canvas.toDataURL("image/jpeg", quality) : ""];
+      };
+    },
+  );
+</script>
