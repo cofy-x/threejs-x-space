@@ -27,47 +27,33 @@ def noise3(p, seed):
     return result
 
 
-def papillae(p):
-    # Small pale warts aggregate irregularly on the upper flank. Use the
-    # same mask before decimation and on the reduced mesh during painting.
-    cloud = noise3(p * 8.31, 222)
-    detail = noise3(p * 28.5, 101)
-    dorsal = smooth(1.48, 1.89, p[:, 1] - 0.26 * p[:, 2])
-    return smooth(0.31, 0.83, detail) * smooth(-0.43, 0.34, cloud) * dorsal
-
-
 def paint(p, eyes, frame):
-    """Dorsal saddles, bright papillae, orbital rings and pale lateral patches."""
+    """The warm belly, coral back and a constellation above the near eye."""
     x, y, z = p.T
-    large = noise3(p * 3.45, 5)
-    medium = noise3(p * 9.0, 47)
-    small = noise3(p * 21.0, 54)
-    ridged = noise3((p + 0.015 * large[:, None]) * [12.0, 14.0, 6.0], 11)
-    field = large * 0.73 + medium * 0.43 + small * 0.39
-    hue = 0.5 + 0.41 * field + 0.22 * ridged + 0.125 * np.sin(13 * y + 7 * x + 5 * large)
-    pigment = mix((0.205, 0.024, 0.019), (0.68, 0.142, 0.034), np.clip(hue, 0, 1))
-    pigment = mix(pigment, (0.163, 0.025, 0.025), smooth(0.18, 0.55, -field) * 0.83)
-    spots = smooth(0.23, 0.78, small + 0.13 * medium)
-    pale = smooth(0.28, 0.73, field + ridged * 0.24 + 0.28 * np.maximum(0.0, -z - 0.33))
-    pigment = mix(pigment, (0.852, 0.473, 0.247), np.maximum(pale * 0.847, spots * 0.427))
+    cloud = noise3(p * 4.7, 5)
+    shade = smooth(0.91, 2.33, y - z * 0.45 + cloud * 0.118)
+    pigment = mix((0.98, 0.268, 0.112), (0.755, 0.093, 0.052), shade)
+    pigment *= (1 + 0.03 * cloud + 0.033 * noise3(p * 18, 54))[:, None]
     for _, center, axis in eyes:
         d = (p - center) @ frame(axis).T
-        r = np.hypot(d[:, 0], d[:, 1] * 1.18) + 0.018 * small
-        vicinity = smooth(-0.23, 0.05, d[:, 2])
-        rim = (1 - smooth(0.144, 0.256, r + 0.038 * medium)) * vicinity
-        pigment = mix(pigment, (0.116, 0.019, 0.019), rim * 0.87)
-        lining = (1 - smooth(0.116, 0.138, r)) * vicinity
-        pigment = mix(pigment, (0.201, 0.024, 0.011), lining)
-        # Pale ridges concentrate on the lower lid and break into spots
-        # farther out. A dark streak drops obliquely from each eye.
-        streak = 1 - smooth(0.012, 0.094, np.abs(d[:, 0] + d[:, 1] * np.sign(axis[0]) * 0.33))
-        streak *= (1 - smooth(-0.25, -0.091, d[:, 1])) * smooth(-0.55, -0.29, d[:, 1])
-        pigment = mix(pigment, (0.163, 0.029, 0.021), streak * vicinity * 0.76)
-        ring = (1 - smooth(0.012, 0.045, abs(r - 0.244))) * smooth(-0.17, 0.26, -d[:, 1])
-        pigment = mix(pigment, (0.842, 0.433, 0.177), ring * vicinity * smooth(-0.4, 0.45, small) * 0.89)
-    pigment = mix(pigment, (0.88, 0.472, 0.188), papillae(p) * 0.7)
-    underside = (1 - smooth(0.45, 0.81, y)) * 0.45
-    return mix(pigment, (0.507, 0.108, 0.065), underside)
+        r = np.hypot(d[:, 0], d[:, 1] * 1.035)
+        vicinity = smooth(-0.13, 0.13, d[:, 2])
+        under = smooth(-0.04, 0.26, -d[:, 1]) * (1 - smooth(0.28, 0.49, r))
+        pigment = mix(pigment, (1, 0.389, 0.158), under * vicinity * 0.71)
+        lining = (1 - smooth(0.244, 0.293, r)) * vicinity
+        pigment = mix(pigment, (0.364, 0.048, 0.025), lining)
+    # Project a short arc on the flank in rest space so it follows the
+    # character through breathing and head tilts without a UV seam.
+    u = 0.86 * (x + 0.165) + 0.51 * (z + 0.315) - 0.24 * (y - 2.0)
+    side = smooth(0.05, 0.32, 0.86 * (z + 0.315) - 0.51 * (x + 0.165))
+    for cx, cy, size in (
+        (-0.672, 1.935, 0.031), (-0.534, 2.024, 0.047),
+        (-0.364, 2.076, 0.054), (-0.204, 2.091, 0.033), (-0.103, 2.085, 0.017),
+    ):
+        dist = np.hypot(u - cx, (y - cy) * 1.07)
+        mark = 1 - smooth(size - 0.007, size + 0.007, dist)
+        pigment = mix(pigment, (1, 0.717, 0.365), mark * side)
+    return pigment
 
 
 def image_texture(mat, name, color, pos, linear=False):
@@ -129,28 +115,19 @@ def bake_skin(mat, shader, n):
     film = 1 - smooth(0.017, 0.119, edge)
     ridge = np.exp(-(((edge - 0.124) / 0.113) ** 2))
     nodules = (1 - smooth(0.09, 0.315, r)) * smooth(0.1, 0.89, hue)
-    base = 0.768 + 0.146 * patch + 0.087 * grain + 0.088 * speck + 0.105 * fine
-    base += 0.183 * film + 0.24 * nodules - 0.039 * ridge + 0.16 * (hue - 0.5)
-    # The maps multiply the slower, geometry-bound color field.
-    brightness = np.stack((base + 0.048, base, base - 0.028), axis=2)
-    brightness = mix(brightness, (0.155, 0.063, 0.047), spot * 0.75)
-    brightness = mix(brightness, (1.0, 0.953, 0.783), smooth(0.68, 0.91, grain + 0.29 * speck) * 0.86)
-    height = (
-        0.039 * patch
-        + 0.023 * grain
-        + 0.046 * speck
-        + 0.016 * fine
-        - 0.056 * film
-        + 0.076 * ridge
-        + 0.50 * nodules
-        - 0.086 * spot
-        + 0.07 * smooth(0.17, 0.93, grain)
-    )
+    # Small, low-contrast cells soften the skin at a distance. Relief and
+    # roughness carry most of the close-range detail in grazing light.
+    base = 0.889 + 0.026 * patch + 0.034 * grain + 0.043 * speck + 0.062 * fine
+    base += 0.067 * film + 0.053 * nodules + 0.045 * (hue - 0.5)
+    brightness = np.stack((base + 0.021, base, base - 0.012), axis=2)
+    brightness = mix(brightness, (0.354, 0.181, 0.156), spot * 0.21)
+    height = (0.027 * patch + 0.019 * grain + 0.046 * speck + 0.017 * fine
+              - 0.019 * film + 0.029 * ridge + 0.087 * nodules - 0.062 * spot)
     dx = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
     dy = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
     normal = np.stack((-dx * 2.7, -dy * 2.7, np.ones_like(dx)), axis=2)
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
-    rough = 0.539 + 0.127 * grain + 0.026 * fine + 0.044 * spot - 0.076 * nodules + 0.031 * coarse
+    rough = 0.603 + 0.077 * grain + 0.026 * fine + 0.044 * spot - 0.076 * nodules + 0.031 * coarse
     color = image_texture(mat, "Surface rosettes", brightness, (-800, 490))
     detail = image_texture(mat, "Granular relief", normal * 0.5 + 0.5, (-810, -370), True)
     rough = rough.reshape(n // 2, 2, n // 2, 2).mean(axis=(1, 3))
@@ -169,7 +146,7 @@ def bake_skin(mat, shader, n):
     links.new(colors.outputs["Color"], blend.inputs[2])
     links.new(blend.outputs[0], shader.inputs["Base Color"])
     bump = nodes.new("ShaderNodeNormalMap")
-    bump.inputs["Strength"].default_value = 0.64
+    bump.inputs["Strength"].default_value = 0.43
     bump.location = (-410, -343)
     links.new(detail.outputs["Color"], bump.inputs["Color"])
     links.new(bump.outputs["Normal"], shader.inputs["Normal"])
@@ -188,25 +165,21 @@ def bake_iris(mat, shader, n):
     rng = np.random.default_rng(22491)
     uv = np.array(np.meshgrid(np.arange(n) / n, np.arange(n) / n), np.float32)
     x, y = uv * 2 - 1
-    r = np.hypot(x, 1.04 * y)
-    focus = 0.035 * np.sin(12 * x) - 0.054 * x
-    ym = y + 0.032 - 0.041 * x * x + 0.069 * focus
+    r = np.hypot(x, y * 1.044)
     noise = noise2(uv, 218, rng)
     coarse = noise2(uv, 32, rng)
-    p = (abs(x / 0.473) ** 3.71 + abs(ym / 0.151) ** 2.23) ** 0.35
-    p += 0.019 * coarse + 0.01 * noise
-    angle = np.arctan2(ym * 2.1, x) / np.pi * 0.5 + 0.5
-    radial = np.stack((angle + 0.012 * coarse, r * 0.079))
-    spoke = noise2(radial, 222, rng) + 0.67 * noise2(radial, 84, rng)
-    centers, _, size = cells(uv, 87, rng)
-    fleck = (1 - smooth(0.094, 0.26 + 0.11 * size, centers)) * smooth(0.11, 0.43, r + 0.18)
-    iris = mix((0.767, 0.309, 0.074), (1.0, 0.693, 0.135), smooth(-0.42, 0.37, -y + spoke * 0.36))
-    iris += (spoke * 0.12 + noise * 0.129 + coarse * 0.082)[:, :, None]
-    iris = mix(iris, (1.0, 0.839, 0.475), (1 - smooth(0.405, 0.67, r)) * smooth(0.21, 0.54, -y) * 0.59)
-    iris = mix(iris, (0.078, 0.031, 0.013), fleck * 0.845)
-    iris = mix(iris, (0.17, 0.048, 0.021), smooth(0.438, 0.741, r + 0.052 * coarse))
-    iris = mix(iris, (0.94, 0.702, 0.365), 1 - smooth(0.98, 1.11, p))
-    iris = mix(iris, (0.008, 0.011, 0.016), 1 - smooth(0.967, 1.003, p))
+    p = np.hypot(x / 0.527, (y - 0.024 * x * x) / 0.461)
+    angle = np.arctan2(y, x) / np.pi * 0.5 + 0.5
+    radial = np.stack((angle + 0.005 * coarse, r * 0.085))
+    spoke = noise2(radial, 222, rng) + 0.75 * noise2(radial, 94, rng)
+    fleck = smooth(0.49, 0.79, noise + 0.28 * coarse)
+    iris = mix((0.177, 0.062, 0.017), (0.638, 0.327, 0.058), smooth(-0.46, 0.46, -y))
+    iris += (spoke * 0.154 + noise * 0.048 + coarse * 0.051)[:, :, None]
+    iris = mix(iris, (1.0, 0.811, 0.342), fleck * 0.67)
+    iris = mix(iris, (0.125, 0.035, 0.007), smooth(0.617, 0.71, r + 0.017 * coarse))
+    iris = mix(iris, (0.957, 0.669, 0.354), smooth(0.703, 0.768, r))
+    iris = mix(iris, (0.958, 0.566, 0.182), 1 - smooth(0.98, 1.04, p))
+    iris = mix(iris, (0.009, 0.004, 0.004), 1 - smooth(0.975, 1.0, p))
     texture = image_texture(mat, "Amber fibre iris", iris, (-463, 305))
     mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
     shader.inputs["IOR"].default_value = 1.414

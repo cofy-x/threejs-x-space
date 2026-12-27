@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { PerspectiveCamera, Sphere, Vector3 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { MeshStandardMaterial, PerspectiveCamera, Sphere, Vector3 } from "three";
 import { loadSource } from "./load-source.mjs";
 
 const { createDirector, VIEWS } = await loadSource("camera");
@@ -9,10 +12,96 @@ const { invertMoves, makeScramble } = await loadSource("cube-state");
 
 const solution = invertMoves(makeScramble(14539));
 const corners = [-0.387, 0.387];
-const eyes = [
-  [-0.58, 1.61, 0.46],
-  [0.58, 1.54, 0.4],
-];
+const { createCharacter } = await loadSource("character");
+const { createArmRig } = await loadSource("arm-rig");
+
+// Use the actual pivots and morph keys. Only the material loader needs a
+// stand-in because the Node test runner has no browser image decoder.
+const glb = readFileSync(new URL("../src/assets/octo.glb", import.meta.url));
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+loader.register(() => ({
+  name: "SkipImages",
+  loadMaterial: async () => new MeshStandardMaterial(),
+}));
+const { scene } = await loader.parseAsync(
+  glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength),
+  "",
+);
+
+test("both pupils track a change of target independently of the head tilt", (t) => {
+  const character = createCharacter(scene);
+  t.after(character.dispose);
+  const pose = createPose()(solution, 1.58, 1.58);
+  const pupils = ["EyeLeft", "EyeRight"].map((name) => character.root.getObjectByName(name));
+  const look = (x, y) => {
+    pose.gaze.copy(pose.cubePosition).add(new Vector3(x, y, 0));
+    character.update(pose);
+    // Read the pivot in mantle space so a nod alone cannot pass the test.
+    return pupils.map((eye) => new Vector3(0, 0, 1).applyQuaternion(eye.quaternion));
+  };
+  const lowLeft = look(-0.258, -0.258);
+  const highRight = look(0.258, 0.258);
+  for (const [i, start] of lowLeft.entries()) {
+    assert.ok(highRight[i].x > start.x + 0.025);
+    assert.ok(highRight[i].y > start.y + 0.025);
+  }
+});
+
+test("the gaze follows the grip and lifts at the end, independently of seek order", (t) => {
+  const character = createCharacter(scene);
+  t.after(character.dispose);
+  const sample = createPose();
+  const skin = character.root.getObjectByName("OctoSkin");
+  const eye = character.root.getObjectByName("EyeLeft");
+  const at = (seconds) => {
+    character.update(sample(solution, seconds, seconds));
+    return eye.getWorldDirection(new Vector3());
+  };
+  const start = at(0);
+  const turn = at(1.58);
+  const finish = at(duration(solution.length));
+  assert.ok(finish.y > start.y + 0.2);
+  assert.ok(start.distanceTo(turn) > 0.03);
+  assert.ok(at(1.58).distanceTo(turn) < 1e-7);
+  for (let i = 0; i <= duration(solution.length) * 30; i++) {
+    const direction = at(i / 30);
+    assert.ok(Math.abs(direction.length() - 1) < 1e-6);
+    assert.ok(skin.morphTargetInfluences.every((amount) => amount >= 0 && amount <= 1));
+  }
+});
+
+test("the wrist arches clear the eyes on bottom turns and during the inspection", (t) => {
+  const character = createCharacter(scene);
+  t.after(character.dispose);
+  const sample = createPose();
+  const rig = createArmRig();
+  const center = new Vector3();
+  const corneas = ["EyeLeftCornea", "EyeRightCornea"].map((name) => {
+    const eye = character.root.getObjectByName(name);
+    eye.geometry.computeBoundingSphere();
+    return eye;
+  });
+  for (const idle of [0, 1.6]) {
+    for (let i = 0; i <= duration(solution.length) * 24; i++) {
+      const seconds = i / 24;
+      const pose = sample(solution, seconds, seconds + idle);
+      character.update(pose);
+      rig.update(pose);
+      for (const eye of corneas) {
+        eye.getWorldPosition(center);
+        const radius = eye.geometry.boundingSphere.radius;
+        for (const arm of rig.arms) {
+          if (!arm.working) continue;
+          for (const frame of arm.frames) {
+            if (center.distanceToSquared(frame.center) < (radius + frame.radius) ** 2) {
+              assert.fail(`arm ${arm.id} touches ${eye.name} at ${seconds}s`);
+            }
+          }
+        }
+      }
+    }
+  }
+});
 
 for (const view of VIEWS) {
   test(`${view} keeps both eyes and the moving puzzle in frame on phones and desktops`, (t) => {
@@ -21,6 +110,10 @@ for (const view of VIEWS) {
     t.after(director.dispose);
     const sample = createPose();
     director.setView(view);
+    const character = createCharacter(scene);
+    t.after(character.dispose);
+    const eyes = ["EyeLeft", "EyeRight"].map((name) => character.root.getObjectByName(name));
+    const center = new Vector3();
     const point = new Vector3();
     const check = () => {
       point.project(camera);
@@ -29,6 +122,7 @@ for (const view of VIEWS) {
     for (const [width, height] of [
       [390, 844],
       [768, 1024],
+      [1024, 768],
       [1440, 900],
       [1920, 1080],
     ]) {
@@ -38,9 +132,15 @@ for (const view of VIEWS) {
         const pose = sample(solution, i / 10, i / 10);
         director.update(pose, 0.1, false);
         camera.updateMatrixWorld();
+        character.update(pose);
         for (const eye of eyes) {
-          point.set(...eye);
-          check();
+          eye.getWorldPosition(center);
+          // Check the visible aperture, including the edge closest to the lens.
+          for (const x of [-0.25, 0.25])
+            for (const y of [-0.24, 0.24]) {
+              point.set(x, y, 0.18).applyQuaternion(camera.quaternion).add(center);
+              check();
+            }
         }
         for (const x of corners)
           for (const y of corners)

@@ -1,6 +1,6 @@
 # 06 · Octo's Cube
 
-At the mouth of a limestone den, a wild octopus has found a puzzle cube. Follow its gaze, slow down a turn and move close enough to see how the suckers stay attached.
+Octo has found a puzzle on the reef. Watch the eyes pick out a tile, then slow down the turn to see how one arm twists the layer while another cradles the cube.
 
 [Original request in English](docs/original-prompt.md) · [Asset sources and licenses](ASSETS.md) · [Blender authoring](docs/blender/README.md) · [Building the reef](docs/reef.md)
 
@@ -8,9 +8,11 @@ At the mouth of a limestone den, a wild octopus has found a puzzle cube. Follow 
 
 ## Experience brief
 
-The first view should feel like a diver's quiet discovery. A low, oblique camera looks past foreground rubble, with the near amber eye, a pair of curling arms and the cube against open water. On a phone the camera moves toward the front and keeps the eyes and puzzle together in a narrower frame.
+This little underwater short is about curiosity. The [original brief](docs/original-prompt.md) inspired the reef and the grip mechanics. The character has since taken a more stylized direction. A round coral mantle, five pale freckles and wide amber eyes make Octo recognizable even in the Portal preview.
 
-Octo breathes and watches a scrambled cube until the viewer starts the solve. Follow the eye to the next layer, then watch one arm seat two rows of suckers while the others take the load. The puzzle lifts, a layer turns and the arms ease it back down. After the last turn Octo tilts the solved cube, touches it and rests.
+Habitat frames the eyes and the cube against open water. The four resting arms stay low, leaving a gap between the raised wrist and the face. On phones the camera moves toward the front to fit the gesture in the narrower frame. Macro brings the contact patches into view. Cinematic crosses the reef as the solve progresses.
+
+Octo breathes and studies the scrambled cube until you press Play. The head tilts as the eyes follow a tile through the turn. At the end Octo lifts the puzzle for a last look, touches it, nods and looks up.
 
 ## Explore
 
@@ -41,14 +43,14 @@ Idle controls fade and return on movement, touch or keyboard input. A hidden tab
 - [Playback](src/playback.ts) keeps the solve time, speed and scramble together for the controls, scene and image export. Idle motion has a separate clock. Pause freezes both clocks during a solve. Seeking and replaying reset the idle offset.
 - [Timeline](src/timeline.ts) samples a 2.8-second stroke at any time. The first third establishes the grip. From 33% to 73% the layer and pads rotate together. The remaining time releases the grip. The final inspection takes 4.6 seconds, for a 55-second sequence at 1×.
 - [Puzzle](src/puzzle.ts) caches exact snapshots. The selected nine blocks and their labels rotate from one snapshot to the next. The [net](src/cube-net.tsx) changes when the turn reaches its endpoint. The renderer can seek backwards without accumulating transforms.
-- [Arm rig](src/arm-rig.ts) assigns four arms to the seabed and four to the cube. A rotating six-sucker patch and the braces use the cube's current frame. The shafts bend around the stationary block and the swept layer. Arc-length redistribution, volume compensation and parallel transport keep bends and wrist rolls continuous.
-- [Arm surfaces](src/tentacles.ts) join the web to the sculpt and place 440 instanced suckers along the ventral channels. The two rows flatten progressively during attachment. Contact comes from geometric constraints and authored paths. Soft tissue, collision response and the displaced sand are approximations.
+- [Arm rig](src/arm-rig.ts) assigns four arms to the seabed and four to the cube. A rotating six-sucker patch and the braces use the cube's current frame. The shafts bend around the stationary block and the swept layer. The raised wrist moves outward during bottom turns and the final inspection to clear the eye. Arc-length redistribution, volume compensation and parallel transport keep bends and wrist rolls continuous.
+- [Arm surfaces](src/tentacles.ts) join the web to the sculpt and place 330 instanced suckers along the ventral channels. The two rows flatten progressively during attachment. Contact comes from geometric constraints and authored paths. Soft tissue, collision response and the displaced sand are approximations.
 
 ## Image formation
 
-[Scene setup](src/scene.ts) loads local assets and renders a linear, half-float scene on WebGL 2 devices with floating-point color attachments. A [radiance probe](src/optics/light.ts) captures the lit den around the animal before the moving subjects enter. Its prefiltered rough reflections, warm sand irradiance, baked rock occlusion and short-range screen-space bounce approximate indirect lighting. The probe stays fixed during playback.
+[Scene setup](src/scene.ts) loads local assets and renders a linear, half-float scene on WebGL 2 devices with floating-point color attachments. A [radiance probe](src/optics/light.ts) captures the lit den around the animal before the moving subjects enter. Its prefiltered rough reflections, warm sand irradiance, baked rock occlusion and short-range screen-space bounce approximate indirect lighting. The probe stays fixed during playback. A local warm fill approximates the pool of light reflected by the sand in front of the cube.
 
-[Caustics](src/optics/caustics.ts) refract sunlight through a moving wave field above a roughly five-meter water column. Projected ray density modulates the directional light on each surface before its physical material and shadow response. [Soft sun shadows and a moving height field](src/optics/shadows.ts) ground the arms on the sand. The labels also account for the nearby grip blocking indirect light.
+[Caustics](src/optics/caustics.ts) refract sunlight through a moving wave field above a roughly five-meter water column. Projected ray density modulates the directional light on each surface before its physical material and shadow response. [Soft sun shadows and a moving height field](src/optics/shadows.ts) ground the arms on the sand. The cube also blocks some of the fill reaching the seabed. The labels account for the nearby grip blocking indirect light.
 
 [Water transport](src/optics/volume.ts) samples light visibility through the shadow map, integrates shafts and attenuates color along the view ray. [The lens](src/optics/lens.ts) uses depth-dependent blur, a GPU exposure meter, filmic tone mapping and restrained grain and dispersion. [Suspended particles](src/optics/particles.ts) react to the current turn. The [camera](src/camera.ts) limits the orbit around the animal, raises the housing over nearby rocks and eases toward a requested preset.
 

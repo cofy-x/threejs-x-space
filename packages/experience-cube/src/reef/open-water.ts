@@ -72,9 +72,9 @@ export function createHeadlands(mobile: boolean, stone: T.MeshStandardMaterial) 
 function forageFish() {
   const shape = new Surface();
   const p = new T.Vector3();
-  const back = new T.Color(0x254352),
-    flank = new T.Color(0x7c9ba4);
-  const crown = new T.Color(0xc1cbb7),
+  const back = new T.Color(0x4f7069),
+    flank = new T.Color(0xadc2a9);
+  const crown = new T.Color(0xf2e6b2),
     spot = new T.Color(0x163e47);
   const section = [
     [-0.43, 0.038, 0.014],
@@ -181,7 +181,7 @@ export function createShoal(root: T.Group, clock: T.IUniform<number>) {
         0.088 * cos(oscillation),
         "YXZ",
       );
-      pose.scale.setScalar(size * 1.22);
+      pose.scale.setScalar(size * 0.87);
       pose.updateMatrix();
       shoal.setMatrixAt(i, pose.matrix);
     });

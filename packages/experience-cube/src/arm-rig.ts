@@ -19,7 +19,6 @@ const RIGHT = new Vector3(1, 0, 0);
 const UP = new Vector3(0, 1, 0);
 const DOWN = new Vector3(0, -1, 0);
 const FORWARD = new Vector3(0, 0, 1);
-const EYE_LINE = new Vector3(-0.48, 0.13, 0.87);
 const AXES = { x: RIGHT, y: UP, z: FORWARD };
 const ANGLES = [-0.37, 0.37, -1.1, 1.1, -1.92, 1.92, -2.63, 2.63];
 // The flexible shaft ends in a short contact patch, then a free curling tip.
@@ -40,83 +39,66 @@ export function at<T>(array: T[], index: number) {
 
 type Point = [number, number, number];
 
-// The near arm rolls upward, presenting its suckers. The other three spread
-// across the sand in much flatter, unequally spaced curves.
+// Four arms rest on the reef. The near pair spread along the sand, while
+// the shorter rear pair lift just their tips in the current.
 const anchors: Point[][] = [
   [
     [-0.28, 0.73, -0.1],
     [-0.52, 0.43, -0.19],
     [-0.85, 0.21, -0.16],
-    [-1.06, 0.114, 0.09],
-    [-1.12, 0.113, 0.47],
-    [-1.32, 0.091, 0.72],
+    [-1.14, 0.16, -0.012],
+    [-1.22, 0.125, 0.264],
+    [-1.307, 0.11, 0.536],
+    [-1.525, 0.183, 0.631],
+    [-1.796, 0.298, 0.717],
+    [-1.899, 0.184, 0.87],
+    [-1.834, 0.065, 0.96],
+    [-1.723, 0.048, 0.938],
+    [-1.723, 0.079, 0.893],
   ],
   [
     [0.28, 0.73, -0.1],
     [0.52, 0.43, -0.19],
     [0.8, 0.21, -0.14],
-    [1.21, 0.17, 0.09],
-    [1.53, 0.16, 0.08],
-    [1.91, 0.15, 0.2],
-    [2.052, 0.134, 0.54],
-    [2.11, 0.12, 0.921],
-    [1.973, 0.097, 1.411],
-    [1.739, 0.078, 1.701],
-    [1.47, 0.083, 1.773],
-    [1.228, 0.14, 1.693],
-    [1.056, 0.261, 1.65],
-    [1.072, 0.451, 1.669],
-    [1.25, 0.529, 1.791],
-    [1.38, 0.491, 1.852],
-    [1.397, 0.373, 1.86],
-    [1.315, 0.333, 1.865],
+    [1.23, 0.17, -0.083],
+    [1.568, 0.13, 0.033],
+    [1.757, 0.116, 0.333],
+    [1.732, 0.081, 0.695],
+    [1.524, 0.088, 0.931],
+    [1.411, 0.194, 1.253],
+    [1.469, 0.217, 1.411],
+    [1.587, 0.094, 1.438],
+    [1.594, 0.034, 1.345],
   ],
   [
     [-0.15, 0.73, -0.26],
     [-0.27, 0.49, -0.48],
     [-0.5, 0.24, -0.84],
-    [-0.96, 0.18, -1.09],
-    [-1.41, 0.15, -1.15],
-    [-1.82, 0.12, -0.94],
-    [-2.11, 0.11, -0.59],
-    [-2.14, 0.08, -0.19],
-    [-1.99, 0.08, 0.01],
-    [-1.8, 0.13, -0.01],
-    [-1.71, 0.2, -0.15],
-    [-1.79, 0.2, -0.24],
-    [-1.86, 0.16, -0.23],
+    [-0.97, 0.179, -0.98],
+    [-1.362, 0.13, -0.862],
+    [-1.695, 0.116, -0.608],
+    [-1.805, 0.092, -0.211],
+    [-1.857, 0.139, 0.055],
+    [-2.031, 0.327, 0.128],
+    [-2.164, 0.258, 0.096],
+    [-2.201, 0.143, -0.052],
+    [-2.153, 0.112, -0.112],
   ],
   [
     [0.15, 0.73, -0.26],
     [0.27, 0.49, -0.48],
     [0.51, 0.25, -0.81],
     [0.92, 0.2, -0.97],
-    [1.32, 0.15, -1.22],
-    [1.67, 0.16, -1.23],
-    [1.96, 0.34, -1.05],
-    [2.02, 0.58, -0.84],
-    [1.85, 0.71, -0.65],
-    [1.61, 0.64, -0.61],
-    [1.43, 0.42, -0.68],
-    [1.31, 0.35, -0.59],
-    [1.36, 0.46, -0.52],
+    [1.327, 0.157, -1.102],
+    [1.769, 0.124, -0.952],
+    [1.99, 0.093, -0.637],
+    [2.09, 0.129, -0.422],
+    [2.22, 0.343, -0.285],
+    [2.38, 0.396, -0.247],
+    [2.495, 0.294, -0.344],
+    [2.498, 0.205, -0.424],
   ],
 ];
-for (let i = 0; i <= 24; ++i) {
-  const t = i / 24;
-  const radius =
-    (0.477 * (1 - t) ** 1.24 + 0.057) * (1 + 0.087 * sin(27.1 * t - 0.95) * sin(PI * t));
-  const theta = -PI * (0.5 + 3.06 * t);
-  at(anchors, 0).push([
-    -1.585 +
-      radius * cos(theta) * 0.94 +
-      0.055 * sin(7 * t) -
-      0.006 * smoothstep(t, 0.42, 1) +
-      0.109 * radius * sin(theta),
-    0.672 + radius * sin(theta) * 1.064 + 0.073 * sin(10.3 * t) + 0.031 * t,
-    0.73 + radius * cos(theta) * 0.27 + 0.151 * sin(t * 6.07) + 0.158 * t,
-  ]);
-}
 
 /** Uniform cubic B-spline. Continuous curvature keeps the inside of bends soft. */
 function spline(points: Vector3[], t: number, result: Vector3) {
@@ -161,16 +143,17 @@ function createArm(angle: number, id: number) {
     ? Array.from({ length: 10 }, () => new Vector3())
     : at(anchors, id - 4).map((p) => new Vector3(...p));
   const rest = working ? [] : restArc(points);
+  const shoulder = id > 1 ? 0.133 : id === 0 ? 0.102 : 0.043;
   const frames = Array.from({ length: RINGS + 1 }, (_, i) => {
     const t = i / RINGS;
     const taper = working
       ? 0.244 - 0.166 * (1 - Math.max(0, 1 - i / PATCH) ** 1.65)
-      : 0.238 * (1 - t) ** 0.82;
+      : 0.248 * (1 - t) ** 0.74;
     const radius = working
       ? taper *
         Math.max(0, 1 - Math.max(0, (i - 79) / 17) ** 1.47) ** 0.84 *
-        (1 + (id > 1 ? 0.133 : 0.043) * (1 - smoothstep(i, 12, 43)))
-      : taper * (1 + (id === 5 ? 0.185 : 0.06) * smoothstep(i, 28, 85));
+        (1 + shoulder * (1 - smoothstep(i, 12, 43)))
+      : taper * (1 + 0.09 * sin(PI * t));
     return {
       center: new Vector3(),
       tangent: new Vector3(),
@@ -208,6 +191,20 @@ function driver(pose: ArmPose) {
   if (move.axis === "x") return move.layer < 0 ? 0 : 1;
   if (move.axis === "y") return move.layer < 0 ? 3 : 1;
   return 0;
+}
+
+// The longest reach travels round two corners. Short ease-in and ease-out
+// ramps leave a longer interval at cruising speed than cubic easing.
+function glide(approach: number, recovery: number) {
+  const t = clamp(Math.min(approach, recovery), 0, 1);
+  const ramp = 0.112;
+  const edge = Math.min(t, 1 - t);
+  const progress = edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2;
+  return t < 0.5 ? progress / (1 - ramp) : 1 - progress / (1 - ramp);
+}
+
+function liftBetween(time: number, start: number, up: number, down: number, end: number) {
+  return smoothstep(time, start, up) * (1 - smoothstep(time, down, end));
 }
 
 export function createArmRig() {
@@ -251,26 +248,34 @@ export function createArmRig() {
     const { fraction, turn, inspection, move } = pose;
     const driving = id === driver(pose);
     const lower = id >= 2;
-    normal.set(lower ? 0 : sign, lower ? -1 : 0, 0);
-    tangent.set(0, lower ? 0 : id === 0 ? -0.357 : -0.66, lower ? 1 : 0.7).normalize();
-    home.set(
-      lower ? sign * 0.176 : sign * (REACH + PAD_HEIGHT),
-      lower ? -REACH - PAD_HEIGHT : id === 0 ? 0.064 : 0.055,
-      lower ? -0.02 * sign : id === 0 ? 0.035 : 0.006,
-    );
+    // Start with two pads beneath the cube. The viewer sees the other
+    // two wrapping up the front and reaching down onto the upper face.
+    if (lower) {
+      normal.copy(DOWN);
+      tangent.copy(FORWARD);
+      home.set(sign * 0.176, -REACH - PAD_HEIGHT, -0.02 * sign);
+    } else if (id === 0) {
+      normal.copy(FORWARD);
+      tangent.set(0.745, 0.665, 0).normalize();
+      home.set(-0.095, -0.239, REACH + PAD_HEIGHT);
+    } else {
+      normal.copy(UP);
+      tangent.set(-0.543, 0, 0.839).normalize();
+      home.set(0.251, REACH + PAD_HEIGHT, 0.147);
+    }
     face.copy(normal);
     direction.copy(tangent);
     target.copy(home);
-    const lift = driving ? 0.055 : 0.031;
+    const lift = driving ? 0.046 : 0.031;
     let spin = 0;
     // Only the driver takes the full stroke. Transfer the other three pads
     // one at a time, keeping at least two attached throughout every handoff.
     const bottom = move?.axis === "y" && move.layer < 0;
     const withdrawn = bottom && id === 2;
-    let enter = 0.045,
+    let enter = 0.019,
       grasp = 0.319,
       releaseAt = 0.74,
-      recover = 0.989;
+      recover = 1;
     if (!driving) {
       if (move?.axis === "z") {
         const slot = lower ? id - 2 : 2;
@@ -278,6 +283,12 @@ export function createArmRig() {
         grasp = enter + 0.089;
         releaseAt = 0.74 + (2 - slot) * 0.09;
         recover = releaseAt + 0.07;
+      } else if (bottom) {
+        // Raise the front brace before the lower arm gives up its hold.
+        enter = id === 0 ? 0.005 : 0.108;
+        grasp = id === 0 ? 0.102 : 0.237;
+        releaseAt = id === 0 ? 0.907 : 0.781;
+        recover = id === 0 ? 0.997 : 0.902;
       } else {
         const early = id === 2;
         enter = early ? 0.01 : 0.17;
@@ -285,9 +296,14 @@ export function createArmRig() {
         releaseAt = early ? 0.866 : 0.74;
         recover = early ? 0.99 : 0.848;
       }
+    } else if (bottom) {
+      enter = 0.159;
+      recover = 0.846;
     }
-    const travel =
-      smoothstep(fraction, enter, grasp) * (1 - smoothstep(fraction, releaseAt, recover));
+    const rearReach = driving && move?.axis === "z" && move.layer < 0;
+    const travel = rearReach
+      ? glide((fraction - enter) / (grasp - enter), (recover - fraction) / (recover - releaseAt))
+      : smoothstep(fraction, enter, grasp) * (1 - smoothstep(fraction, releaseAt, recover));
     const open =
       smoothstep(fraction, enter - 0.009, lerp(enter, grasp, 0.29)) *
         (1 - smoothstep(fraction, lerp(enter, grasp, 0.72), grasp + 0.008)) +
@@ -301,7 +317,9 @@ export function createArmRig() {
       const twist = (turn - 0.5) * move.turns * PI * 0.5;
       axis.copy(AXES[move.axis]);
       face.copy(axis).multiplyScalar(move.layer);
-      if (move.axis === "y" && move.layer === 1) direction.set(-0.57, 0, 0.822).normalize();
+      if (move.axis === "x" && id === 0) direction.set(0, 0.41, 0.912).normalize();
+      if (move.axis === "x" && id === 1) direction.set(0, -0.812, 0.7).normalize();
+      if (move.axis === "y" && move.layer === 1) direction.set(-0.658, 0, 0.755).normalize();
       if (move.axis === "y" && move.layer < 0) direction.set(-0.78, 0, 0.626).normalize();
       if (move.axis === "z") {
         if (move.layer > 0) direction.set(0.487, 0.873, 0).normalize();
@@ -317,57 +335,68 @@ export function createArmRig() {
       if (move.axis === "x" && lower) target.x = sign === move.layer ? 0 : sign * 0.235;
       if (move.axis === "z")
         target.z = lower ? (move.layer > 0 ? -0.176 : 0.215) : -move.layer * 0.128;
-      if (move.axis === "y" && !lower && !bottom) {
-        target.y = move.layer * -0.119;
-        direction.set(0, -0.39, 0.92).normalize();
-      }
-      if (withdrawn) target.set(-0.804, -0.47, 0.224);
+      if (bottom && id === 0) target.y = 0.121;
+      if (withdrawn) target.set(-0.768, -0.47, -0.04);
     }
     const release = open * clamp(home.distanceTo(target) * 18 + (driving ? 1 : 0), 0, 1);
     arm.withdrawn = withdrawn ? travel : 0;
     arm.grip = 1 - Math.max(release, tap, arm.withdrawn);
     // Carry the pad around a corner in the supporting plane of the box.
     axis.crossVectors(normal, face);
+    if (rearReach) axis.copy(DOWN);
+    const corner = rearReach ? PI : PI * 0.5;
     if (axis.lengthSq() > 0.5) {
-      normal.applyAxisAngle(axis, PI * 0.5 * travel);
-      tangent.applyAxisAngle(axis, PI * 0.5);
+      normal.applyAxisAngle(axis, corner * travel);
+      tangent.applyAxisAngle(axis, corner);
     }
     const roll = Math.atan2(
       face.dot(temp.crossVectors(tangent, direction)),
       tangent.dot(direction),
     );
-    if (axis.lengthSq() > 0.5) tangent.applyAxisAngle(axis, PI * 0.5 * (travel - 1));
+    if (axis.lengthSq() > 0.5) tangent.applyAxisAngle(axis, corner * (travel - 1));
     tangent.applyAxisAngle(normal, (roll + spin) * travel);
     contact.copy(home).lerp(target, travel);
+    if (rearReach) {
+      // Unroll opposite faces onto the same plane before interpolating.
+      // The normal supplies the distance to the cube along this half turn.
+      contact.x = lerp(home.x, -target.x, travel);
+      contact.z = 0;
+      contact.applyAxisAngle(axis, corner * travel);
+    }
     const bound = REACH * (Math.abs(normal.x) + Math.abs(normal.y) + Math.abs(normal.z));
     contact.addScaledVector(
       normal,
       bound + PAD_HEIGHT - contact.dot(normal) + lift * release + 0.102 * tap,
     );
-    contact.y += 0.093 * tap;
+    contact.y += 0.093 * tap - 0.231 * arm.withdrawn;
 
     arm.handNormal.copy(normal).negate().applyQuaternion(pose.cubeRotation);
+    arm.reverse = rearReach ? travel : 0;
+    arm.front = id === 0 ? (face.z < 0.5 ? 1 - travel : 1) : 0;
     // The elbow detours around whichever corner the hand has to cross.
-    if (!lower) {
-      guide.set(id === 0 ? -1.157 : 1.052, id === 0 ? 0.154 : 0.23, id === 0 ? -0.127 : -0.322);
-      if (face.y > 0.5) guide.lerp(temp.set(0.665, 0.757, -0.247), travel);
-
-      if (face.z < -0.5) guide.lerp(temp.set(-0.84, 0.392, -0.49), travel);
-      if (face.z > 0.5) guide.lerp(temp.set(-0.623, -0.172, 0.534), travel);
+    if (id === 0) {
+      guide.set(-0.942, -0.51, 0.284);
+      if (rearReach) guide.lerp(temp.set(-0.84, 0.392, -0.49), travel);
+      guide.lerp(temp.set(-0.832, -0.744, 0.537), arm.front);
+      if (face.z > 0.5 && driving) guide.lerp(temp.set(-0.762, -0.28, 0.586), travel);
+    } else if (id === 1) {
+      guide.set(0.272, 0.923, -0.397);
+      if (face.x > 0.5) guide.lerp(temp.set(0.881, 0.851, -0.235), travel);
     } else {
-      guide.set(sign * 0.604, -0.644, -0.304);
+      guide.set(sign * 0.604, -0.644, id === 2 ? -0.658 : -0.304);
       if (move?.axis === "z" && move.layer < 0)
         guide.lerp(temp.set(sign * 0.571, -0.695, -0.05), travel);
 
-      if (withdrawn) guide.lerp(temp.set(-1.007, -0.592, -0.208), travel);
+      if (withdrawn) guide.lerp(temp.set(-1.133, -0.614, -0.439), travel);
     }
     knee
       .copy(contact)
       .addScaledVector(tangent, -0.243)
       .addScaledVector(normal, 0.168 - Math.max(-normal.y, 0) * 0.065);
+    knee.z -= 0.138 * arm.front;
+    if (id === 1) knee.y += normal.y * 0.015;
     if (move?.axis === "z" && move.layer < 0 && lower) knee.z += 0.029 * travel;
-    arm.reverse = face.z < -0.5 ? travel : 0;
-    arm.front = face.z > 0.5 ? travel : 0;
+
     return move?.axis === "z" && move.layer < 0 ? travel : 0;
   }
 
@@ -380,31 +409,56 @@ export function createArmRig() {
     at(points, 1).set(0.55 * sin(angle), lower ? 0.47 : 0.65, 0.55 * cos(angle));
     if (lower) {
       at(points, 2).set(
-        sign * (id === 2 ? 0.77 : 0.831) + 0.017 * arm.withdrawn,
+        sign * (id === 2 ? 0.792 : 0.831) + 0.017 * arm.withdrawn,
         0.157 + 0.009 * wave,
         0.384,
       );
-      at(points, 3).set(sign * (id === 2 ? 0.794 : 1.236), 0.101, 0.887);
+      at(points, 3).set(sign * (id === 2 ? 1.011 : 1.236), 0.101, id === 2 ? 0.558 : 0.887);
     } else {
       at(points, 2).set(
         sign * 0.453,
         (id === 0 ? 0.53 : 0.622) + 0.018 * wave,
-        id === 0 ? 0.679 : 0.591,
+        id === 0 ? 0.754 : 0.591,
       );
       at(points, 3).set(
-        id === 0 ? -0.812 : 1.102,
-        (id === 0 ? 0.584 : 0.78) + 0.024 * wave,
-        id === 0 ? 0.927 : 0.68,
+        id === 0 ? -0.651 : 0.775,
+        (id === 0 ? 0.391 : 1.142) + 0.024 * wave,
+        id === 0 ? 1.311 : 0.628,
       );
     }
     if (id === 0) {
-      at(points, 3).lerp(temp.set(-0.855, 0.684, 0.887), rear);
-      at(points, 3).lerp(temp.set(-0.783, 0.601, 1.188), arm.front);
+      const elbow = at(points, 3);
+      elbow.lerp(temp.set(-0.855, 0.684, 0.887), rear);
+      elbow.lerp(temp.set(-0.652, 0.24, 1.39), arm.front);
+      // Leave space for the other arm to pass underneath at a handoff.
+      elbow.y += 0.161 * liftBetween(pose.inspection, 0.075, 0.448, 0.645, 1);
+      if (pose.move?.axis === "z" && pose.move.layer < 0) {
+        elbow.y += 0.137 * liftBetween(pose.fraction, 0, 0.07, 0.938, 1);
+      }
+      if (pose.move?.axis === "y" && pose.move.layer < 0) {
+        elbow.y += 0.41 * liftBetween(pose.fraction, 0.02, 0.12, 0.905, 0.997);
+      }
     }
-    if (id === 1) at(points, 2).lerp(temp.set(0.427, 0.526, 0.534), rear);
+    if (id === 1) {
+      // During a bottom turn or the final inspection, the cube tilts
+      // back toward Octo. Open the arch to clear the raised far eye.
+      const inspect = liftBetween(pose.inspection, 0.055, 0.34, 0.72, 1);
+      const bottom =
+        pose.move?.axis === "y" && pose.move.layer < 0
+          ? liftBetween(pose.fraction, 0.015, 0.147, 0.9, 1)
+          : 0;
+      const arch = 0.234 * inspect + 0.103 * bottom;
+      guide.x += arch;
+      guide.z += 0.69 * arch;
+      at(points, 3).x += 0.148 * normal.x + arch * 0.55;
+      at(points, 2).lerp(temp.set(0.521, 0.413, 0.451), rear);
+      at(points, 3).lerp(temp.set(1.128, 0.773, 0.667), rear);
+      if (pose.move?.axis === "z" && pose.move.layer < 0) {
+        at(points, 3).x += 0.271 * liftBetween(pose.fraction, 0.03, 0.21, 0.855, 0.983);
+      }
+    }
     if (id === 3) {
-      const look =
-        smoothstep(pose.inspection, 0.07, 0.5) * (1 - smoothstep(pose.inspection, 0.66, 1));
+      const look = liftBetween(pose.inspection, 0.07, 0.5, 0.66, 1);
       at(points, 2).lerp(temp.set(0.779, 0.273, 0.325), look);
       at(points, 3).lerp(temp.set(1.18, 0.163, 0.536), look);
       guide.z += 0.224 * look;
@@ -414,7 +468,7 @@ export function createArmRig() {
     for (let i = 0; i < 4; i++) at(points, i).sub(pose.cubePosition).applyQuaternion(inverse);
     at(points, 4).copy(guide);
     at(points, 5).copy(knee).lerp(guide, 0.37).addScaledVector(normal, 0.047);
-    at(points, 5).y -= 0.202 * arm.front;
+    at(points, 5).y -= 0.011 * arm.front;
     at(points, 6).copy(knee);
     at(points, 7).copy(contact).addScaledVector(tangent, -0.221).addScaledVector(normal, 0.0086);
     if (lower) at(points, 7).z += 0.02 * rear;
@@ -428,7 +482,7 @@ export function createArmRig() {
         const end = i - Math.max(0, i - (RINGS - 4)) ** 2 / 8;
         const tip = Math.max(0, (end - PATCH_END) / (RINGS - PATCH_END));
         const length = (RINGS - PATCH_END) * 0.01133;
-        const curl = (lower ? 0.968 : 1.114) + 0.131 * wave;
+        const curl = (lower ? 0.968 : id === 1 ? 0.49 : 1.114) + 0.131 * wave;
         const bend = (length * (1 - cos(tip * curl))) / curl;
         const roll = lower ? 1.114 + 0.172 * wave : 0.439;
         const stroke =
@@ -529,7 +583,7 @@ export function createArmRig() {
   // Muscle volume is approximately conserved. Integrate the swept cross
   // sections (omitting a common factor of pi), then reduce radius only in
   // the elastic part of the shaft. The collar and the sealed pad stay put.
-  const restVolume = [0.061, 0.0605, 0.0757, 0.0732];
+  const restVolume = [0.066, 0.0605, 0.0757, 0.0732];
   function stretch(arm: Arm) {
     const { frames } = arm;
     let volume = 0,
@@ -544,7 +598,7 @@ export function createArmRig() {
     const strain = clamp(
       (at(restVolume, arm.id) - volume) / flexible,
       -0.39,
-      0.14 + 0.059 * arm.withdrawn,
+      0.14 + 0.151 * arm.withdrawn + 0.069 * arm.reverse,
     );
     for (const f of frames) f.radius *= Math.sqrt(1 + strain * f.elastic);
   }
@@ -590,9 +644,11 @@ export function createArmRig() {
       else f.normal.copy(a.normal).applyQuaternion(spin.setFromUnitVectors(a.tangent, f.tangent));
       f.normal.addScaledVector(f.tangent, -f.tangent.dot(f.normal)).normalize();
     });
-    const station = arm.working ? PATCH : arm.id === 4 ? 61 : 79;
+    // Grounded arms keep their ventral surfaces against the sand. Transport
+    // the same frame around the lifted tip so it can curl past vertical.
+    const station = arm.working ? PATCH : 63;
     const end = at(list, station);
-    desired.copy(arm.working ? arm.handNormal : EYE_LINE);
+    desired.copy(arm.working ? arm.handNormal : DOWN);
     desired.addScaledVector(end.tangent, -end.tangent.dot(desired)).normalize();
     const twist = Math.atan2(
       end.tangent.dot(cross.crossVectors(end.normal, desired)),
@@ -602,16 +658,15 @@ export function createArmRig() {
     // chooses the same continuous branch on a direct seek as during playback.
     let branch = 0,
       origin = 0;
-    if (arm.working) {
-      branch = -arm.sign * (arm.id < 2 ? 3 : 1.91);
-      origin = -arm.sign * (arm.id < 2 ? 1.01 : 0.37);
-      if (arm.id === 0) {
-        branch += 3.72 * arm.reverse - 2.7 * arm.front - 2 * PI;
-        origin = -1.131 + 1.024 * arm.reverse - 0.312 * arm.front;
-      }
+    if (arm.id === 0) {
+      branch = 3 + 3.72 * arm.reverse - 2.7 * arm.front;
+      origin = 0.42;
+    } else if (arm.working) {
+      branch = -arm.sign * (arm.id === 1 ? 2.4 : 1.91);
+      origin = -arm.sign * (arm.id === 1 ? 1.01 : 0.37);
     }
     arm.winding = twist + Math.round((branch - twist) / (2 * PI)) * (2 * PI);
-    const roll = arm.id === 0 ? 0.54 * (1 - arm.front) * (1 - arm.reverse) : 0;
+    const roll = arm.id === 0 ? -0.865 * (1 - arm.front) * (1 - arm.reverse) : 0;
     list.forEach((f, i) => {
       const t = smoothstep(i, 6 + 17 * arm.front, station - 9);
       f.normal.applyAxisAngle(f.tangent, lerp(origin, arm.winding, t) + roll * sin(t * PI));

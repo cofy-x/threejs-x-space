@@ -8,17 +8,17 @@ The [arm rig](../../src/arm-rig.ts) and [surface generator](../../src/tentacles.
 
 [build_octo.py](../../scripts/build_octo.py) and [octo_pigment.py](../../scripts/octo_pigment.py) reproduce the current source without manual edits. They use Blender's bundled Python, NumPy, glTF exporter and Cycles. No additional add-on or external texture directory is needed.
 
-1. Shape the oblique rear sac and flared arm crown from separate cross sections. The two front shoulders rise around the puzzle. The others descend toward the sand. Adjust their paths in `shoulders` alongside the initial sections in the arm rig.
-2. Sweep the lid profiles around the differently angled eyes. Extend the lower folds onto the cheek, add pointed papillae over each orbit, and turn the single siphon inward around its narrow opening.
-3. Fuse the flesh by voxel remeshing at `0.0085` scene units. Smooth for 14 iterations at `0.57`, displace along the normals for folds and papillae, then soften the crests and reduce the body to 92,000 triangles. These operations are applied in the saved mesh.
-4. Place the `SkinUV` seam down the back and conformally unwrap the skin. The UVs intentionally repeat beyond the unit square. Paint broad saddles, pale crests and dark orbital tissue into the point color attribute `Pigment`. The generator keeps the seeds for these spatial fields beside the individual layers.
+1. Sweep the profile in `main_forms` from the flared collar to the off-center crown. A gentle tilt runs through the two eye centers. Adjust the eight ridges in `shoulders` alongside the initial sections in the arm rig.
+2. Sweep a soft lip and a broad cheek around each globe. Each globe has radius `0.313`. The siphon tucks under the left flank.
+3. Fuse the flesh by voxel remeshing at `0.0085` scene units. Smooth for 46 iterations at `0.62`. A temporary vertex group preserves the small patch above the near eye during reduction to 68,000 body triangles. The saved mesh has these operations applied.
+4. Place the `SkinUV` seam down the back and conformally unwrap the skin. The UVs intentionally repeat beyond the unit square. Paint a coral gradient, the lid lining and five ivory freckles into the point color attribute `Pigment`. The marks follow the skin in rest space.
 5. Bake the repeating 1024 × 1024 rosette and tangent-space normal maps and 512 × 512 roughness map with seed `42547`. These maps carry the fine pores. The `Chromatophores` material multiplies albedo by `Pigment`. Set normal and roughness textures to Non-Color.
-6. Give the linked corneal globes planar `IrisUV` coordinates and the `Amber iris` material. Seed `22491` produces the 512 × 512 iris, radial fibers and horizontal pupil.
+6. Give the linked corneal globes planar `IrisUV` coordinates and the `Amber iris` material. Seed `22491` produces the 512 × 512 iris, radial fibers and a wide oval pupil.
 7. Add the `Inhale` and `Focus` shape keys. The first expands the sac as the siphon narrows. The second slides the lid margins along the globes. The [pose controller](../../src/character.ts) drives both weights and tracks the puzzle with independent eye pivots.
 
 ## Editing contract
 
-Keep the `Octo` root at identity. One scene unit represents about 7.3 cm. Blender uses +Z up and faces the model toward −Y. The exporter converts once to +Y up and +Z forward. In the exported rest pose the `OctoMantle` pivot sits at `[0, 0.76, 0]`. The world centers of `EyeLeft` and `EyeRight` are `[-0.478, 1.497, 0.349]` and `[0.474, 1.423, 0.292]`.
+Keep the `Octo` root at identity. One scene unit represents about 7.3 cm. Blender uses +Z up and faces the model toward −Y. The exporter converts once to +Y up and +Z forward. In the exported rest pose the `OctoMantle` pivot sits at `[0, 0.76, 0]`. The world centers of `EyeLeft` and `EyeRight` are `[-0.524, 1.498, 0.493]` and `[0.43, 1.625, 0.492]`.
 
 Edit `OctoSkin` with the Basis key selected. Retain both relative shapes and check them through their full range. Preserve `EyeLeftCornea` and `EyeRightCornea` under their respective pivots. Editing the shared globe mesh affects both eyes. Keep replacement images packed with relative paths and save with compression enabled.
 
@@ -43,8 +43,8 @@ blender --background --factory-startup --python-exit-code 1 \
   --review /tmp/octo-review
 ```
 
-Export glTF Binary with normals, UVs, active vertex colors, materials and position morph targets. Keep Apply Modifiers, morph normals and animation clips off. Meshopt compression and embedded WebP images at quality 93 require the Meshopt decoder and browser WebP support. The source is about 9.5 MB. The GLB is about 2.88 MB, with two mesh data blocks, two materials and 102,648 triangles across three visible mesh objects.
+Export glTF Binary with normals, UVs, active vertex colors, materials and position morph targets. Keep Apply Modifiers, morph normals and animation clips off. Meshopt compression and embedded WebP images at quality 93 require the Meshopt decoder and browser WebP support. The source is about 7.27 MB. The GLB is about 2.11 MB, with two mesh data blocks, two materials and 78,648 triangles across three visible mesh objects.
 
-The source was reopened from an isolated directory and produced a byte-identical GLB. Topology checks covered manifold edges, outward orientation and self-intersections across sampled shape weights. When updating the character, compare the Cycles views and inspect the live route at desktop size and 390 × 844. Check the pupil against the lid, the siphon during inhalation and the shoulder transitions during a slow turn. Replace the source and GLB together after review.
+The source was reopened from an isolated directory and produced a byte-identical GLB. Topology checks covered manifold edges, outward orientation and self-intersections at all nine combinations of 0, 0.5 and 1 for the two shape weights. When updating the character, compare the Cycles views and inspect the live route at desktop size and 390 × 844. Check the pupil against the lid, the siphon during inhalation and the shoulder transitions during a slow turn. Replace the source and GLB together after review.
 
-Cycles previews show the packed materials. In the browser, [skin.ts](../../src/skin.ts) adds changing chromatophores, shared pigment at the arm roots, warm diffuse wrap and thin-tissue transmission. It approximates corneal refraction in eye space, with reflections from the scene's light probe and narrow analytical glints. These effects depend on the camera and light and are absent from a plain GLB viewer.
+Cycles previews show the packed materials. In the browser, [skin.ts](../../src/skin.ts) adds changing chromatophores, shared color and normals at the arm roots, warm diffuse wrap and thin-tissue transmission. It approximates corneal refraction in eye space, with reflections from the scene's light probe and narrow analytical glints. These effects depend on the camera and light and are absent from a plain GLB viewer.

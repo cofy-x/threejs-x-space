@@ -5,7 +5,6 @@ export type { ArmPose } from "./arm-rig";
 
 const { lerp, smoothstep } = T.MathUtils;
 const { sin, cos, PI } = Math;
-const COLLAR = new T.Vector3(0, 0.56, 0);
 
 function surface(
   rows: number,
@@ -47,20 +46,14 @@ function surface(
   return { mesh, positions, normals, color, uv };
 }
 
-const red = new T.Color("#b6462b"),
-  rust = new T.Color("#853527");
-const copper = new T.Color("#df804d"),
-  flesh = new T.Color("#cf7774");
-const pink = new T.Color("#e0a1a2");
+const coral = new T.Color(0.87, 0.18, 0.085);
+const amber = new T.Color(0.982, 0.315, 0.118);
+const ventral = new T.Color(1, 0.52, 0.235);
 
 function pigment(result: T.Color, length: number, phi: number, seed: number) {
-  const a = length * 5.8 + seed * 1.37;
-  const b =
-    sin(a + 1.84 * sin(phi + seed)) * 0.49 +
-    cos(2.3 * a + phi * 3 + 0.32 * seed) * 0.31 +
-    sin(5.8 * a - phi * 4) * 0.23 +
-    0.11 * sin(8.1 * a + 3 * phi);
-  return result.copy(red).lerp(b < 0 ? rust : copper, Math.abs(b) * 0.8);
+  const a = length * 3.8 + seed * 1.37;
+  const flush = 0.52 + 0.31 * sin(a + 1.84 * sin(phi + seed)) + 0.17 * cos(2.3 * a + 3 * phi);
+  return result.copy(coral).lerp(amber, flush * 0.32);
 }
 
 function armSurface(arm: Arm, material: T.MeshStandardMaterial, mobile: boolean) {
@@ -71,7 +64,6 @@ function armSurface(arm: Arm, material: T.MeshStandardMaterial, mobile: boolean)
   const { mesh, positions, normals, color, uv } = surface(RINGS, sides, material, name, true);
   const profile = new T.Vector3(),
     tone = new T.Color();
-  const collar = new T.Vector3();
   const contours: T.Vector2[] = [];
   const length = working
     ? id === 0
@@ -85,15 +77,10 @@ function armSurface(arm: Arm, material: T.MeshStandardMaterial, mobile: boolean)
       const phi = (2 * PI * j) / sides;
       const c = cos(phi),
         s = sin(phi);
-      const edge = c + 0.056 * sin(v * 17.3 + id + s);
-      const belly = smoothstep(edge, 0.26, 0.78) * smoothstep(i, 8, 19);
+      const edge = c + 0.022 * sin(v * 9.3 + id + s);
+      const belly = smoothstep(edge, 0.15, 0.81) * smoothstep(i, 10, 26);
       const vertex = i * stride + j;
-      const scale =
-        1 +
-        (0.014 * sin(v * 16 + 4 * phi) * cos(v * 21 - id) +
-          0.016 * sin(v * 37 - 7 * phi + id) +
-          0.028 * Math.max(0, cos(13 * phi + v * 41)) ** 4) *
-          (1 - belly);
+      const scale = 1 + 0.011 * sin(v * 7 + 3 * phi) * cos(v * 11 - id) * (1 - belly);
       // A pair of shallow channels recess the sockets below the surrounding
       // flesh, so the skin cannot cap the narrow cup openings on a tight bend.
       const groove = belly * (1 - smoothstep(Math.abs(Math.abs(s) - 0.49), 0.08, 0.325));
@@ -101,14 +88,14 @@ function armSurface(arm: Arm, material: T.MeshStandardMaterial, mobile: boolean)
       contours.push(
         new T.Vector2(
           c * (1 - Math.max(0, c) * (0.047 + f.pad * 0.078)) * scale -
-            groove * (0.107 - 0.082 * f.pad),
-          s * (1 + 0.062 * c + f.pad * 0.042) * scale,
+            groove * (0.059 - 0.034 * f.pad),
+          s * (1 + 0.028 * c + f.pad * 0.042) * scale,
         ),
       );
       pigment(tone, v, phi, id)
-        .lerp(flesh, belly)
-        .lerp(pink, belly * smoothstep(edge, 0.7, 1));
-      tone.multiplyScalar(1 - 0.25 * groove);
+        .lerp(amber, 0.52 * smoothstep(t, 0.4, 1))
+        .lerp(ventral, belly);
+      tone.multiplyScalar(1 - 0.068 * groove);
       color.setXYZ(vertex, tone.r, tone.g, tone.b);
       uv.setXY(vertex, v + id * 0.267, j / sides);
     }
@@ -133,11 +120,6 @@ function armSurface(arm: Arm, material: T.MeshStandardMaterial, mobile: boolean)
         );
         if (i === RINGS) profile.copy(tangent);
         else profile.addScaledVector(tangent, slope).normalize();
-        if (i < 22) {
-          collar.fromBufferAttribute(positions, vertex).sub(COLLAR).normalize();
-          const basal = 1 - smoothstep(i, 7, 22);
-          profile.lerp(collar, 0.84 * basal).normalize();
-        }
         normals.setXYZ(vertex, profile.x, profile.y, profile.z);
       }
     });
@@ -179,7 +161,7 @@ function web(arms: Arm[], material: T.MeshStandardMaterial, mobile: boolean) {
       spread * (1 - 0.171 * bowed + fold * 0.031) * (1 - 0.325 * fall) +
       0.011 * bowed * cos(17 * s);
     pigment(tone, s * 1.118, angle * 0.75 * PI, 3);
-    tone.multiplyScalar(1 - fall * 0.415);
+    tone.lerp(amber, fall * 0.48);
     color.setXYZ(k, tone.r, tone.g, tone.b);
     uv.setXY(k, s * 1.12, angle * 0.625);
     return { a, b, t, height, reach, fall };
@@ -208,27 +190,27 @@ function web(arms: Arm[], material: T.MeshStandardMaterial, mobile: boolean) {
   return { mesh, update };
 }
 
-// A ruddy stalk, pale folded rim, inward-sloping infundibulum and deep pore.
+// A soft stalk, rounded honey-coloured rim and gently recessed pore.
 // Y=1 is the sealing plane. Changing the instance height squashes the wall
 // without changing the diameter or the contact location on a turning tile.
 function suckerGeometry(small: boolean, mobile: boolean) {
   const profile: [number, number, string][] = [
-    [1.075, -0.58, "#a34a47"],
-    [1.38, 0.278, "#b15b55"],
-    [1.294, 0.492, "#c76b60"],
-    [1.112, 0.617, "#d28072"],
-    [0.919, 0.698, "#c9685b"],
-    [0.927, 0.783, "#df8f80"],
-    [1, 0.895, "#d77a6d"],
-    [0.962, 0.971, "#eca28e"],
-    [0.89, 1, "#f7c6b2"],
-    [0.826, 0.968, "#ffdbc5"],
-    [0.766, 0.852, "#d99d91"],
-    [0.542, 0.741, "#f4cebc"],
-    [0.296, 0.723, "#f6dbc8"],
-    [0.182, 0.683, "#c98a7d"],
-    [0.114, 0.604, "#8a4339"],
-    [0, 0.542, "#67302c"],
+    [1.015, -0.58, "#eb8656"],
+    [1.126, 0.278, "#f59a61"],
+    [1.076, 0.492, "#ffb46d"],
+    [1.008, 0.617, "#feb772"],
+    [0.979, 0.698, "#ffba75"],
+    [1, 0.783, "#ffc37d"],
+    [0.969, 0.895, "#ffcd8b"],
+    [0.9, 0.971, "#ffda9d"],
+    [0.76, 1, "#ffe3ae"],
+    [0.66, 0.968, "#ffdb9d"],
+    [0.561, 0.852, "#ffcd88"],
+    [0.44, 0.769, "#ffc986"],
+    [0.308, 0.741, "#fec383"],
+    [0.197, 0.677, "#eb9a5a"],
+    [0.115, 0.625, "#d87d42"],
+    [0, 0.589, "#cf733b"],
   ];
   const skip = small
     ? mobile
@@ -256,11 +238,11 @@ function suckerGeometry(small: boolean, mobile: boolean) {
     // Local Z faces the outer edge of each row, including the mirrored one.
     const side = cos(angle);
     const base = 1 - smoothstep(ring[1], 0.33, 0.818);
-    const fold = (0.115 - 0.357 * side * side - 0.26 * side) * base;
+    const fold = (0.053 - 0.166 * side * side - 0.127 * side) * base;
     const lip = smoothstep(ring[1], 0.731, 0.855) * (1 - smoothstep(ring[1], 0.96, 0.992));
-    position.setY(i, ring[1] + fold + 0.035 * sin(7 * angle + 4 * v) * lip);
+    position.setY(i, ring[1] + fold + 0.015 * sin(7 * angle + 4 * v) * lip);
     const r =
-      1 + 0.022 * sin(angle * 4) + 0.042 * cos(angle * 3 + v * 1.85) - 0.109 * side * side * base;
+      1 + 0.011 * sin(angle * 4) + 0.018 * cos(angle * 3 + v * 1.85) - 0.063 * side * side * base;
     position.setX(i, position.getX(i) * r);
     position.setZ(i, position.getZ(i) * r);
     color.set(ring[2]).multiplyScalar(1 + 0.054 * sin(4 * angle + 0.59 * uv.getY(i)));
@@ -329,12 +311,12 @@ function stations(arm: Arm) {
 function suckers(arms: Arm[], mobile: boolean) {
   const relief = suckerRelief();
   const material = new T.MeshStandardMaterial({
-    name: "Rosy suction discs",
+    name: "Amber suction discs",
     vertexColors: true,
-    roughness: 0.382,
+    roughness: 0.48,
     map: relief,
     bumpMap: relief,
-    bumpScale: 0.0028,
+    bumpScale: 0.0013,
   });
   const cups = arms.flatMap((arm) => {
     const samples = stations(arm);
@@ -345,7 +327,7 @@ function suckers(arms: Arm[], mobile: boolean) {
         const a = at(arm.frames, Math.floor(station)),
           b = at(arm.frames, Math.ceil(station));
         const phase = 1.7 * arm.id + row * 3.68 + i * 2.62;
-        const ratio = 0.444 + 0.033 * sin(phase);
+        const ratio = 0.294 + 0.024 * sin(phase);
         const size = ratio * lerp(a.radius, b.radius, station % 1);
         return { arm, row, station, a, b, size, ratio, phase, mix: station % 1 };
       }),

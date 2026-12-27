@@ -19,16 +19,17 @@ from mathutils import Matrix, Vector
 # Permit invoking Blender from any directory.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from octo_pigment import bake_iris, bake_skin, mix, noise3, paint, papillae, smooth  # noqa: E402
+from octo_pigment import bake_iris, bake_skin, mix, paint, smooth  # noqa: E402
 
 PIVOT = np.array((0, 0.76, 0))
 XFORM = np.array(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
+EYE_RADIUS = 0.313
 EYES = (
-    ("EyeLeft", np.array((-0.478, 1.497, 0.349)), np.array((-0.54, -0.118, 0.84))),
-    ("EyeRight", np.array((0.474, 1.423, 0.292)), np.array((0.611, -0.13, 0.78))),
+    ("EyeLeft", np.array((-0.524, 1.498, 0.493)), np.array((-0.415, -0.166, 0.895))),
+    ("EyeRight", np.array((0.43, 1.625, 0.492)), np.array((0.376, -0.188, 0.907))),
 )
 TWO_PI = math.tau
-FUNNEL_ROOT = np.array((-0.536, 1.129, -0.089))
+FUNNEL_ROOT = np.array((-0.417, 1.071, -0.421))
 
 
 def unit(v):
@@ -88,62 +89,38 @@ def curve(profile, steps=4):
 
 
 def main_forms(mantle):
-    # The head and arms are in front of the larger, oblique mantle sac.
-    # Profiles give height, horizontal radii, then the drifting center.
-    head = [
-        (0.377, 0.34, 0.31, 0, -0.03),
-        (0.405, 0.55, 0.52, 0, -0.035),
+    # A single sweep from the collar to the soft, off-axis apex. Each
+    # section specifies height, radii and the center in the horizontal plane.
+    profile = [
+        (0.363, 0.32, 0.30, 0, -0.03),
+        (0.405, 0.54, 0.51, 0, -0.035),
         (0.48, 0.632, 0.60, 0, -0.014),
         (0.6, 0.621, 0.627, 0, 0.012),
         (0.73, 0.59, 0.592, 0, 0.015),
-        (0.91, 0.542, 0.519, -0.003, 0.043),
-        (1.17, 0.551, 0.493, -0.018, 0.072),
-        (1.39, 0.618, 0.459, -0.018, 0.072),
-        (1.57, 0.612, 0.427, -0.032, 0.047),
-        (1.68, 0.528, 0.322, -0.034, 0.013),
-        (1.748, 0.285, 0.193, -0.046, -0.044),
-        (1.764, 0.095, 0.074, -0.086, -0.066),
+        (0.875, 0.565, 0.562, -0.01, 0.022),
+        (0.995, 0.619, 0.607, -0.034, -0.021),
+        (1.14, 0.769, 0.772, -0.068, -0.103),
+        (1.37, 0.897, 0.907, -0.095, -0.189),
+        (1.64, 0.97, 0.998, -0.13, -0.257),
+        (1.89, 0.938, 0.978, -0.155, -0.303),
+        (2.125, 0.834, 0.885, -0.191, -0.327),
+        (2.309, 0.672, 0.719, -0.217, -0.349),
+        (2.448, 0.477, 0.513, -0.228, -0.363),
+        (2.531, 0.269, 0.289, -0.238, -0.369),
+        (2.557, 0.125, 0.131, -0.241, -0.373),
+        (2.564, 0.026, 0.027, -0.243, -0.374),
     ]
-    sac = [
-        (0.82, 0.157, 0.18, -0.283, -0.63),
-        (0.87, 0.294, 0.328, -0.325, -0.64),
-        (1.0, 0.498, 0.514, -0.332, -0.652),
-        (1.2, 0.637, 0.643, -0.301, -0.631),
-        (1.47, 0.717, 0.746, -0.237, -0.576),
-        (1.71, 0.724, 0.778, -0.197, -0.512),
-        (1.874, 0.663, 0.719, -0.188, -0.45),
-        (2.018, 0.545, 0.617, -0.201, -0.438),
-        (2.149, 0.376, 0.433, -0.245, -0.463),
-        (2.217, 0.202, 0.24, -0.29, -0.51),
-        (2.244, 0.05, 0.051, -0.321, -0.56),
-    ]
-    t = np.arange(128) * TWO_PI / 128
+    t = np.arange(144) * TWO_PI / 144
     rows = []
-    for y, rx, rz, cx, cz in curve(sac):
-        # A slightly flattened dome with a lowered, heavier left flank.
-        wave = 0.021 * np.sin(3 * t + y * 2.7) + 0.012 * np.sin(5 * t + y * 3.5 + 0.72)
-        xx = cx + rx * np.sin(t) * (1 + wave)
-        zz = cz + rz * np.cos(t) * (1 + wave) + 0.126 * (xx - cx)
-        yy = y + (xx - cx) * 0.12 + (zz - cz) * 0.041 + rx * 0.013 * np.sin(7 * t + y * 4)
-        rows.append(np.stack((xx, yy, zz), axis=1))
-    body = rings("OctoSkin", rows, mantle)
-
-    rows = []
-    for y, rx, rz, cx, cz in curve(head):
-        # Eight arm muscles continue up the flared collar. The front pair
-        # rise higher around the puzzle than the four legs on the substrate.
-        lobe = np.zeros_like(t)
-        for a, lift in ((0.37, 0.65), (1.1, 0.47), (1.92, 0.43), (2.63, 0.49)):
-            for s in [-1, 1]:
-                delta = t - s * a - 0.09 * (y - 0.55)
-                dr = np.arctan2(np.sin(delta), np.cos(delta))
-                lobe += 0.129 * np.exp(-((dr / 0.292) ** 2) - ((y - lift) / 0.265) ** 2)
-        ridges = 0.011 * np.sin(14 * t + 6 * y) + 0.007 * np.cos(9 * t - 6 * y)
-        lobe = lobe + ridges - 0.035 * np.exp(-(((y - 0.65) / 0.27) ** 2))
-        yy = y + 0.037 * np.sin(t + 0.33) + 0.019 * np.sin(3 * t - y * 2)
-        rows.append(np.stack((cx + (rx + lobe) * np.sin(t), yy, cz + (rz + lobe) * np.cos(t)), axis=1))
-    rings("Arm crown", rows, mantle)
-    return body
+    for y, rx, rz, cx, cz in curve(profile):
+        # The gentle tilt continues the line through the two eye centers.
+        lobe = np.exp(-((y - 0.536) / 0.204) ** 2) * (0.03 - 0.035 * np.cos(8 * t))
+        x = cx + (rx + lobe) * np.sin(t)
+        z = cz + (rz + lobe) * np.cos(t)
+        tilt = smooth(0.84, 1.41, y) * (1 - smooth(1.79, 2.56, y))
+        height = y + tilt * (0.127 * (x - cx) - 0.036 * (z - cz))
+        rows.append(np.stack((x, height, z), axis=1))
+    return rings("OctoSkin", rows, mantle)
 
 
 def shoulders(mantle):
@@ -206,85 +183,36 @@ def shoulders(mantle):
         rings("Arm ridge", rows, mantle)
 
 
-def horn(parent, start, direction, scale):
-    """Supraocular papillae terminate in fine, softly kinked points."""
-    axis = frame(direction)
-    rows = []
-    t = np.arange(24) * TWO_PI / 24
-    for z, width, x in curve(
-        [
-            (0, 0.077, 0),
-            (0.064, 0.073, 0),
-            (0.132, 0.052, 0.008),
-            (0.166, 0.035, 0.002),
-            (0.195, 0.028, -0.011),
-            (0.213, 0.021, -0.019),
-            (0.222, 0.004, -0.021),
-        ]
-    ):
-        w = scale * width * (1 + np.sin(5 * t + 7 * z) * 0.134)
-        local = np.stack(
-            (w * np.cos(t) + scale * x, w * np.sin(t) * 0.844, np.full_like(t, z * scale)), axis=1
-        )
-        rows.append(start + local @ axis)
-    return rings("Supraocular papilla", rows, parent)
-
-
 def eyelid(mantle, center, forward, side):
+    # A narrow turned-in lip in contact with the sphere, followed by a
+    # broad transition into the cheek. Keep a little more tissue above.
     axes = frame(forward)
-    # From the buried inner lip out over the orbit. The vertical offsets
-    # tighten the crease over the iris and stack thinner folds beneath it.
     sections = [
-        (0.116, 0.073, 0.056, 0, 0),
-        (0.127, 0.085, 0.133, 0.005, 0.0),
-        (0.136, 0.097, 0.151, 0.006, 0.0),
-        (0.145, 0.11, 0.157, 0.011, 0.0),
-        (0.156, 0.125, 0.153, 0.02, 0.0),
-        (0.171, 0.15, 0.138, 0.022, 0.004),
-        (0.182, 0.163, 0.122, 0.016, 0.007),
-        (0.195, 0.18, 0.121, 0.029, 0.01),
-        (0.221, 0.201, 0.105, 0.03, 0.01),
-        (0.247, 0.223, 0.082, 0.033, 0.012),
-        (0.263, 0.246, 0.081, 0.028, 0.013),
-        (0.279, 0.266, 0.054, 0.024, 0.014),
-        (0.289, 0.283, 0.028, 0.018, 0.015),
-        (0.318, 0.305, -0.018, 0.021, 0.014),
-        (0.335, 0.319, -0.073, 0.013, 0.018),
-        (0.297, 0.312, -0.234, 0, 0),
-        (0.194, 0.214, -0.30, 0, 0),
+        (0.122, 0.122, 0.045),
+        (0.205, 0.192, 0.111),
+        (0.24, 0.229, 0.168),
+        (0.26, 0.249, 0.187),
+        (0.281, 0.269, 0.188),
+        (0.314, 0.302, 0.166),
+        (0.369, 0.35, 0.09),
+        (0.435, 0.414, -0.037),
+        (0.453, 0.436, -0.148),
+        (0.355, 0.352, -0.273),
+        (0.195, 0.198, -0.32),
     ]
-    theta = np.arange(112) * TWO_PI / 112
-    c, s = np.cos(theta), np.sin(theta)
+    t = np.arange(112) * TWO_PI / 112
+    c, s = np.cos(t), np.sin(t)
     rows = []
-    for rx, ry, z, hood, offset in curve(sections):
-        irregular = 0.07 * np.sin(3 * theta + 0.3 * side + 9 * rx) + 0.027 * np.sin(6 * theta + 19 * rx)
-        outer = smooth(0.145, 0.31, rx)
-        margin = 1 + irregular * (0.24 + outer * 0.58)
-        y = (
-            ry * s * margin * (1 - 0.088 * c * c)
-            + offset
-            - 0.011 * c * side
-            + 0.004 * np.sin(theta * 3 + side * 0.4)
-        )
-        x = rx * c * margin * (1 - 0.052 * s) + 0.008 * np.cos(theta * 2) - 0.007 * side
-        depth = z + hood * np.maximum(0, s) + 0.022 * outer * np.sin(3 * theta + side * 2)
-        # Orbital skin fans down into the neck on the loaded side. Stagger
-        # the apron to break any continuous ring beneath the eye.
-        apron = outer * np.maximum(0, -s)
-        y -= apron * (0.169 + 0.096 * c * side)
-        x += outer * (-side * 0.051 + 0.017 * np.sin(5 * theta + side))
-        depth -= 0.019 * outer * side * c + 0.019 * apron * np.sin(5 * theta + 17 * rx)
+    for rx, ry, z in curve(sections):
+        outer = smooth(0.268, 0.45, rx)
+        x = rx * c * (1 - 0.025 * s) - 0.026 * outer * side
+        y = ry * s + 0.01 * c - 0.036 * outer * np.maximum(-s, 0)
+        depth = z + 0.015 * s * s + 0.009 * s - outer * 0.048 * side * c
         rows.append(center + np.stack((x, y, depth), axis=1) @ axes)
-    # Close the stalk across the sunk rear surface. The inner part of this
-    # surface is entirely inside the globe, exposing just the iris.
-    rings("Orbital tissue", rows, mantle)
-    crest = center + 0.182 * axes[1] + 0.009 * axes[2] + side * 0.036 * axes[0]
-    horn(mantle, crest, (side * 0.36, 0.86, 0.33), 0.921 if side < 0 else 0.78)
-    horn(mantle, crest - side * 0.103 * axes[0], (side * 0.18, 0.95, 0.171), 0.62)
-    horn(mantle, crest + side * 0.103 * axes[0] - axes[1] * 0.053, (side * 0.71, 0.74, 0.5), 0.65)
+    rings("Soft orbital rim", rows, mantle)
 
 
-FUNNEL_AXES = frame(np.array((-0.614, -0.693, 0.416)))
+FUNNEL_AXES = frame(np.array((-0.683, -0.72, 0.112)))
 
 
 def funnel(mantle):
@@ -326,64 +254,32 @@ def siphon_mask(points):
 
 
 def sculpt(body, stage):
-    # All flesh (including the lid margins) becomes a single water-tight
-    # surface. Displacement is performed before adaptive reduction.
+    # Merge the flared collar, mantle, siphon and orbital rims. Smoothing
+    # softens the cheek transitions before reducing the triangle count.
     bpy.ops.object.select_all(action="DESELECT")
     for o in bpy.context.scene.objects:
         if o.type == "MESH" and o.parent == body.parent:
             o.select_set(True)
     bpy.context.view_layer.objects.active = body
     bpy.ops.object.join()
-    body.data.remesh_voxel_size = 0.015 if stage == "blockout" else 0.0085
+    body.data.remesh_voxel_size = 0.018 if stage == "blockout" else 0.0085
     bpy.ops.object.voxel_remesh()
-    smooth_pass(body, 7 if stage == "blockout" else 14, 0.57)
-    p = coords(body)
-    x, y, z = p.T
-    normals = normals_of(body)
-    if stage != "blockout":
-        dorsal = smooth(0.86, 1.91, y - 0.2 * z)
-        rough = noise3(p * 7.6, 92)
-        broken = noise3(p * 18.7, 30)
-        # Longitudinal folds comb towards the apex. Break their edges into
-        # isolated warty papillae, retaining quiet skin between clusters.
-        streak = (p + 0.021 * rough[:, None]) * [19.0, 11.0, 14.0]
-        corrugation = noise3(streak, 111)
-        amp = 0.009 + 0.022 * dorsal
-        detail = amp * (0.38 * corrugation + 0.7 * np.maximum(0, broken) ** 1.8)
-        detail += 0.012 * noise3(p * 6.4, 8) + 0.005 * noise3(p * 29, 13)
-        # The sac sags in broad irregular folds where it turns under.
-        rear = smooth(0.16, 0.67, -z - 0.34 * x) * smooth(0.98, 1.22, y)
-        sag = noise3((p + 0.027 * rough[:, None]) * [5.0, 8.6, 4.6], 114)
-        crease = np.exp(-((sag / 0.126) ** 2))
-        detail += rear * (0.023 * sag - 0.014 * crease + 0.006 * broken)
-        for _, center, axis in EYES:
-            local = (p - center) @ frame(axis).T
-            r = np.hypot(local[:, 0], local[:, 1] * 1.07)
-            # Break up the radial folds without disrupting the narrow margin.
-            weight = (1 - smooth(0.20, 0.46, r)) * smooth(-0.18, 0.07, local[:, 2])
-            fold_radius = r - 0.094 * np.maximum(-local[:, 1], 0)
-            ripple = np.sin(115 * fold_radius + 2.27 * rough + broken * 0.62 + local[:, 0] * 4)
-            detail = detail * (1 - 0.58 * weight) + 0.007 * weight * ripple
-            # Stretched pleats spread from the lower lid on each cheek.
-            cheek = smooth(0.145, 0.244, -local[:, 1]) * (1 - smooth(0.275, 0.49, -local[:, 1]))
-            cheek *= smooth(-0.16, 0.07, local[:, 2]) * (1 - smooth(0.13, 0.287, abs(local[:, 0])))
-            detail += 0.011 * cheek * np.sin(106 * fold_radius + 1.9 * rough + 0.7 * broken)
-            detail *= 1 - 0.97 * weight * (1 - smooth(0.135, 0.204, r))
-        detail += 0.018 * papillae(p)
-        mask, _, _, _ = siphon_mask(p)
-        detail *= 1 - 0.93 * mask
-        p += detail[:, None] * normals
-        body.data.vertices.foreach_set(
-            "co", np.ascontiguousarray((p - PIVOT) @ XFORM, dtype=np.float32).ravel()
-        )
-        body.data.update()
-        smooth_pass(body, 2, 0.39)
-    # Target expressed as triangles. Remesh returns mostly quads.
-    budget = 37000 if stage == "blockout" else 92000
-    modifier = body.modifiers.new("Retain raised edges", "DECIMATE")
+    smooth_pass(body, 11 if stage == "blockout" else 46, 0.62)
+    budget = 30000 if stage == "blockout" else 68000
+    # The freckles need more samples than the smooth crown around them.
+    # Protect this small patch when decimating, then discard the mask.
+    x, y, z = coords(body).T
+    keep = (x < -0.44) & (y > 1.85) & (y < 2.21) & (z > -0.45)
+    detail = body.vertex_groups.new(name="Flank pigment")
+    detail.add(np.flatnonzero(keep).tolist(), 1, "REPLACE")
+    modifier = body.modifiers.new("Retain high curvature", "DECIMATE")
+    modifier.vertex_group = detail.name
+    modifier.invert_vertex_group = True
+    modifier.vertex_group_factor = 16
     modifier.ratio = min(1, budget / (len(body.data.polygons) * 2))
     modifier.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=modifier.name)
+    body.vertex_groups.remove(body.vertex_groups["Flank pigment"])
     for face in body.data.polygons:
         face.use_smooth = True
     body.data.update()
@@ -402,12 +298,6 @@ def coords(obj):
     return p.reshape((-1, 3)) @ XFORM.T + PIVOT
 
 
-def normals_of(obj):
-    n = np.empty(len(obj.data.vertices) * 3, np.float32)
-    obj.data.vertices.foreach_get("normal", n)
-    return n.reshape((-1, 3)) @ XFORM.T
-
-
 def skin_uv(body):
     data = body.data
     layers = data.uv_layers
@@ -418,7 +308,7 @@ def skin_uv(body):
     # connected island preserves the pattern across the eyes and forehead.
     p = coords(body)
     a = np.argmin(np.linalg.norm(p - [0, 0.385, 0.12], axis=1))
-    b = np.argmin(np.linalg.norm(p - [-0.26, 2.24, -0.31], axis=1))
+    b = np.argmin(np.linalg.norm(p - [-0.243, 2.56, -0.37], axis=1))
     edges = np.empty(2 * len(data.edges), np.int32)
     data.edges.foreach_get("vertices", edges)
     edges = edges.reshape((-1, 2))
@@ -469,8 +359,8 @@ def inhale(body):
     x, y, z = p.T
     # Localized expansion, with the trailing lower lobe relaxing downward.
     # The orbital saddle and eight attachment points remain stationary.
-    weight = (1 - smooth(-0.82, 0.069, z)) * smooth(0.68, 1.34, y)
-    delta = (p - (-0.237, 1.49, -0.36)) * (0.051, 0.06, 0.042)
+    weight = (1 - smooth(-0.74, 0.034, z)) * smooth(0.68, 1.34, y)
+    delta = (p - (-0.175, 1.74, -0.26)) * (0.051, 0.06, 0.042)
     delta[:, 1] -= 0.013 * (1 - smooth(0.9, 1.8, y))
     mask, _, y, z = siphon_mask(p)
     # The siphon relaxes into a slit while the sac expands.
@@ -490,9 +380,10 @@ def focus(body):
     for _, center, axis in EYES:
         basis = frame(axis)
         x, y, z = ((p - center) @ basis.T).T
-        weight = (1 - smooth(0.148, 0.256, np.hypot(x, y))) * smooth(0.036, 0.122, z)
-        dy = (-0.161 * y - 0.007) * weight
-        dz = -dy * y / np.maximum(z, 0.129)
+        weight = (1 - smooth(0.259, 0.43, np.hypot(x, y))) * smooth(0.024, 0.156, z)
+        dy = (-0.39 * y - 0.024) * weight
+        # Preserve radial distance as the lip slides along the cornea.
+        dz = np.sqrt(np.maximum(z * z - dy * (2 * y + dy), 0)) - np.abs(z)
         result += dy[:, None] * basis[1] + dz[:, None] * basis[2]
     value = (result - PIVOT) @ XFORM
     shape.data.foreach_set("co", np.ascontiguousarray(value, dtype=np.float32).ravel())
@@ -506,21 +397,21 @@ def eyes(mantle, mat):
     for phi in np.linspace(0.001, math.pi - 0.001, 37):
         r = math.sin(phi)
         rows.append(
-            0.175 * np.stack((r * np.cos(t), r * np.sin(t), np.full_like(t, math.cos(phi))), axis=1)
+            EYE_RADIUS * np.stack((r * np.cos(t), r * np.sin(t), np.full_like(t, math.cos(phi))), axis=1)
         )
     globe = rings("Cornea", rows, mantle, (0, 0, 0))
     data = globe.data
     layer = data.uv_layers.new(name="IrisUV")
     for loop in data.loops:
         v = data.vertices[loop.vertex_index].co
-        layer.data[loop.index].uv = (0.5 + v.x / 0.35, 0.5 + v.z / 0.35)
+        layer.data[loop.index].uv = (0.5 + v.x / (2 * EYE_RADIUS), 0.5 + v.z / (2 * EYE_RADIUS))
     for face in data.polygons:
         face.use_smooth = True
     data.materials.append(mat)
     for i, (name, center, forward) in enumerate(EYES):
         pivot = empty(name, mantle, center - PIVOT)
         pivot.rotation_mode = "QUATERNION"
-        # Keep the slit horizontal in world space.
+        # Keep the pupil horizontal in world space.
         pivot.rotation_quaternion = Matrix(XFORM.T @ frame(forward).T @ XFORM).to_quaternion()
         obj = globe if i == 0 else globe.copy()
         if i:
@@ -547,7 +438,7 @@ def build(stage):
     for (_, center, axis), side in zip(EYES, (-1, 1)):
         eyelid(mantle, center, axis, side)
     funnel(mantle)
-    print("Remeshing and shaping orbital folds", flush=True)
+    print("Fusing the mantle and orbital rims", flush=True)
     sculpt(body, stage)
     print("Unwrapping the mantle", flush=True)
     skin_uv(body)
@@ -650,12 +541,12 @@ def review(directory):
         point(light, location, (0, 1.45, 0))
     bpy.ops.object.camera_add()
     scene.camera = bpy.context.object
-    scene.camera.data.lens = 70
+    scene.camera.data.lens = 59
     for name, pos, target in (
-        ("portrait", (-2.01, 1.81, 4.03), (-0.085, 1.322, -0.16)),
-        ("profile", (-4.7, 1.67, 0.7), (-0.17, 1.322, -0.283)),
+        ("portrait", (-2.01, 1.81, 4.03), (-0.085, 1.458, -0.16)),
+        ("profile", (-4.7, 1.67, 0.7), (-0.17, 1.45, -0.283)),
         ("detail", (-1.35, 1.71, 1.7), (-0.428, 1.47, 0.406)),
-        ("front", (0.215, 2.43, 4.15), (-0.156, 1.32, -0.18)),
+        ("front", (0.215, 2.43, 4.15), (-0.156, 1.455, -0.18)),
     ):
         point(scene.camera, pos, target)
         scene.render.filepath = str(directory / (name + ".png"))

@@ -31,7 +31,7 @@ export const softShadows = /* glsl */ `
       }
       axis = spiral * axis;
     }
-    float penumbra = clamp(.194 * blocker / max(count,1.), 1.6/size.x, .022);
+    float penumbra = clamp(.405 * blocker / max(count,1.), 2.3/size.x, .047);
     float shadow = 0.;
     for(int i=0;i<SHADOW_TAPS;i++){
       vec2 d = axis * sqrt((float(i)+.35)/float(SHADOW_TAPS)) * penumbra;
@@ -45,9 +45,14 @@ export const softShadows = /* glsl */ `
 `;
 
 // Record the elevation of the lowest arm surface above each patch of sand.
-// A close, dark footprint and a broader penumbra respond to different mips
-// of this height field. This also works on the shaded side of the den.
-export function createFootprint(reef: T.Group, arms: T.Group, mobile: boolean) {
+// The fine level tracks contact. Two wider cones block fill from the open
+// sand, so the lifted arm retains a soft shadow on the shaded side too.
+export function createFootprint(
+  reef: T.Group,
+  arms: T.Group,
+  mobile: boolean,
+  puzzleCenter: T.Vector3,
+) {
   const size = mobile ? 256 : 512;
   const field = new T.WebGLRenderTarget(size, size, {
     format: T.RedFormat,
@@ -78,17 +83,26 @@ export function createFootprint(reef: T.Group, arms: T.Group, mobile: boolean) {
     ground.onBeforeCompile = (shader, renderer) => {
       previous.call(ground, shader, renderer);
       shader.uniforms.armHeight = { value: field.texture };
+      shader.uniforms.puzzleCenter = { value: puzzleCenter };
       shader.fragmentShader =
-        "uniform sampler2D armHeight;\n" +
+        "uniform sampler2D armHeight;\nuniform vec3 puzzleCenter;\n" +
         shader.fragmentShader.replace(
           "#include <opaque_fragment>",
           /* glsl */ `
           vec3 sandPoint = cameraPosition - vViewPosition * mat3(viewMatrix);
           vec2 below = sandPoint.xz / 6. + .5;
           float low = textureLod(armHeight, below, ${mobile ? "0.38" : "1.38"}).r;
-          float broad = textureLod(armHeight, below, ${mobile ? "2.7" : "3.7"}).r;
-          float contact = .69*pow(low, 7.) + .44*broad*broad;
-          outgoingLight *= max(vec3(.12), vec3(1.) - contact*vec3(.97,1.,1.));
+          float broad = textureLod(armHeight, below, ${mobile ? "3.6" : "4.6"}).r;
+          float wide = textureLod(armHeight, below, ${mobile ? "4.7" : "5.7"}).r;
+          float contact = .28*pow(low, 6.) + .71*broad + .66*wide;
+          // Approximate the fill blocked by the lifted cube with a disk
+          // the area of a face. Its projected solid angle shrinks on lift.
+          vec3 toPuzzle = puzzleCenter - sandPoint;
+          const float areaOverPi = .774 * .774 / PI;
+          float d2 = max(areaOverPi, dot(toPuzzle, toPuzzle));
+          float shade = areaOverPi * max(0., toPuzzle.y) * inversesqrt(d2) / d2;
+          contact += (1. - contact) * shade;
+          outgoingLight *= vec3(1.) - min(contact,.9)*vec3(.94,.985,1.);
           #include <opaque_fragment>
         `,
         );

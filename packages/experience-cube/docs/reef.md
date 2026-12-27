@@ -24,8 +24,16 @@ Add `--only rock` or `--only maps` to the Python command to iterate on one group
 
 1. Edit `shelf` to change the arch and its recess. The generator cuts faults, eroded bands and solution cavities through a warped three-dimensional field. The mouth has a smaller recess for the curled arm on the left. One world unit is about 7.3 cm, +Y is up and +Z points out of the den. Keep the sand near Y = 0 within 2.45 units of the center on both axes.
 2. Marching cubes extracts the rock surface. Simplification and six Taubin smoothing passes soften the ridges. The shelf's linear vertex colors combine algae, exposed limestone and occlusion sampled in 48 directions at six distances. The local sand plane contributes to that occlusion.
-3. Both GLBs require `KHR_mesh_quantization` and `EXT_meshopt_compression`. Keep the `Shelf` and `Cobble` nodes and their child mesh transforms. [Ground placement](../src/reef/ground.ts) includes that transform in every cobble instance and every sampled attachment point.
+3. Both GLBs require `KHR_mesh_quantization` and `EXT_meshopt_compression`. Keep the `Shelf` and `Cobble` nodes and their child mesh transforms. [Ground placement](../src/reef/ground.ts) composes a 1.09 vertical scale and a shift of (−0.35, 0, −0.14) with the shelf's decode transform before sampling attachment points. This lifts the overhang clear of Octo's head. Each cobble instance keeps the cobble's own decode transform.
 4. Each 1024 × 1024 WebP pair repeats across tile boundaries. Load `*-color.webp` in sRGB. In the linear `*-relief.webp` files, red and green encode signed slopes centered on 0.5 and blue holds roughness. The stone shader combines three world-space projections to cover undercuts. A standalone GLB viewer shows only the underlying rock.
+
+## Light and color
+
+The [sun and fill lights](../src/optics/light.ts) separate the warm animal and cube from the cool recess. A local light approximates reflection from the open sand to the right of the cube. Check the patches of light on both visible sides of the cube when moving it.
+
+The [refracted wave field](../src/optics/caustics.ts) repeats every 4.3 world units. Its strongest variations fall on the sand. Higher surfaces sample softer levels of the same field to keep the eye and grip readable. Two crossing sets of wave crests shape the [shafts](../src/optics/volume.ts) in world space. Check the opening from both Habitat orientations and during an orbit.
+
+The [arm height field](../src/optics/shadows.ts) provides the near contact shadow and two wider levels of shade on the sand. A disk with the area of one cube face follows the puzzle center to approximate how much fill the cube blocks. Pause during the first turn to check how the shadow softens beneath the lifted arm.
 
 ## Set dressing and review
 
@@ -39,6 +47,6 @@ Add `--only rock` or `--only maps` to the Python command to iterate on one group
 | Shelf triangles | 70,922 | 29,068 |
 | Triangles per cobble | 1,710 | 700 |
 | GLB and four maps | 2.16 MiB | 1.90 MiB |
-| Whole reef triangles, color pass | 210,865 | 94,459 |
+| Whole reef triangles, color pass | 204,213 | 90,971 |
 
 The reef takes nine color draws before shadow and optical passes. Check Habitat, Macro and Cinematic at desktop size and 390 × 844. Watch the rear wall during a full breath, the shell pile beside the right support arm and the near foliage at the lowest orbit. Adjust the three camera clearance spheres in [reef.ts](../src/reef.ts) when moving the foreground.

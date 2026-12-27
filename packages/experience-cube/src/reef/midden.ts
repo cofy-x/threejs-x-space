@@ -114,7 +114,7 @@ function rubble(
       );
       color.multiplyScalar(0.64 + random() * 0.69);
       // Cull after sampling to keep every other piece in the same place.
-      const edge = x > 1.23 ? 1.88 : 1.39;
+      const edge = x > 1.23 ? 1.88 : x > -0.9 ? 2.02 : 1.39;
       if (Math.abs(x) < 2.34 && z > -1.52 && z < edge) continue;
       contact.deposit(x, z, r * 1.63, chip ? 0.38 : 0.72);
       pose.updateMatrix();
@@ -271,9 +271,9 @@ export function createMidden(
     [-2.05, 1.47, 0.18, 0.52, "mussel"],
     [-1.64, -1.83, 0.23, 0.57, "fan"],
     [-1.72, -1.6, 0.28, 1.82, "mussel"],
-    [-0.58, 1.75, 0.137, 1.23, "whelk"],
+    [-1.13, 2.24, 0.137, 1.23, "whelk"],
     [0.28, 2.28, 0.16, 0.48, "mussel"],
-    [-0.97, 1.79, 0.316, -0.18, "claw"],
+    [-1.69, 1.89, 0.23, -0.18, "claw"],
     [0.82, 2.23, 0.23, -0.36, "fan"],
     [1.05, 2.33, 0.255, -0.05, "whelk"],
     [1.91, 1.86, 0.21, 1.75, "mussel"],

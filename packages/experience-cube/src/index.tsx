@@ -400,7 +400,7 @@ export function CubeExperience() {
         className="octo-canvas"
         key={attempt}
         ref={canvas}
-        aria-label="A wild octopus reaches from a shallow reef den to solve a colorful cube. Drag to orbit and scroll or pinch to zoom."
+        aria-label="Octo, a young octopus, studies a colorful puzzle cube and turns it one layer at a time. Drag to orbit and scroll or pinch to zoom."
         onPointerDown={() => setPanel(null)}
       />
       {!ready && (

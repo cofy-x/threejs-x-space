@@ -27,6 +27,23 @@ test("a glance precedes the lift, which starts before a turn and settles after t
   assert.equal(pose(0.99).cubePosition.y, height);
 });
 
+test("the eye target stays on a moving tile throughout each turn", () => {
+  const sample = createPose();
+  for (let index = 0; index < solution.length; index++) {
+    const target = (fraction) => {
+      const pose = sample(solution, (index + fraction) * MOVE_SECONDS, 0);
+      return pose.gaze.clone().sub(pose.cubePosition)
+        .applyQuaternion(pose.cubeRotation.clone().invert())
+        .applyQuaternion(pose.layerRotation.clone().invert());
+    };
+    const start = target(0.33);
+    assert.ok(start.length() > 0.38);
+    for (const phase of [0.4, 0.53, 0.68, 0.73]) {
+      assert.ok(start.distanceTo(target(phase)) < 1e-7);
+    }
+  }
+});
+
 test("decimal seeks and the final inspection do not introduce a nineteenth turn", () => {
   const n = solution.length;
   for (let i = 0; i <= n; i++) {

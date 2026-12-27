@@ -3,15 +3,14 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { applyMove, solvedCubies, type Move } from "./cube-state";
 import type { Pose } from "./timeline";
 
-export const STICKERS = ["#da3021", "#fb7620", "#fdcf28", "#f3f0dc", "#079965", "#195bcb"];
+export const STICKERS = ["#e9533a", "#f6731d", "#ffbd1a", "#f8e5bd", "#169876", "#2278ac"];
 const PITCH = 0.258;
 interface Pad {
   center: T.Vector3;
   tangent: T.Vector3;
 }
 
-// Five sections around a shallow, die-cut label. The corner radius in plan is
-// independent of the tiny rolled lip that catches the light at grazing angles.
+// Round the lips, keeping the inner face on the suckers' contact plane.
 function labelGeometry() {
   const corners = 6;
   const stride = (corners + 1) * 4;
@@ -20,16 +19,16 @@ function labelGeometry() {
   const uvs: number[] = [];
   const normals: number[] = [];
   const sections = [
-    [0.017, 0.122, 0],
-    [0.017, 0.126, 0.2],
-    [0.0165, 0.1275, 0.72],
-    [0.015, 0.1285, 1.22],
-    [0.013, 0.129, Math.PI / 2],
+    [0.022, 0.12, 0],
+    [0.022, 0.123, 0.16],
+    [0.021, 0.1265, 0.68],
+    [0.0185, 0.1284, 1.2],
+    [0.015, PITCH / 2, Math.PI / 2],
   ] as const;
   for (const [level, [radius, z, slope]] of sections.entries()) {
     for (let corner = 0; corner < 4; corner++) {
-      const cx = corner === 0 || corner === 3 ? 0.095 : -0.095;
-      const cy = corner < 2 ? 0.095 : -0.095;
+      const cx = corner === 0 || corner === 3 ? 0.09 : -0.09;
+      const cy = corner < 2 ? 0.09 : -0.09;
       for (let j = 0; j <= corners; ++j) {
         const a = ((corner + j / corners) * Math.PI) / 2;
         const x = cx + Math.cos(a) * radius;
@@ -38,13 +37,18 @@ function labelGeometry() {
         const next = level * stride + ((i + 1) % stride);
         vertices.push(x, y, z);
         uvs.push(x / 0.224 + 0.5, y / 0.224 + 0.5);
-        normals.push(Math.cos(a) * Math.cos(slope), Math.sin(a) * Math.cos(slope), Math.sin(slope));
         if (level > 0) indices.push(i - stride, next - stride, i, i, next - stride, next);
-        if (level === sections.length - 1) indices.push(i, next, stride * sections.length);
+        if (level === sections.length - 1) {
+          // A slight crown in the shading softens the reflection at the rim.
+          normals.push(0.23 * x, 0.23 * y, 1);
+          indices.push(i, next, stride * sections.length);
+        } else {
+          normals.push(Math.cos(a) * Math.cos(slope), Math.sin(a) * Math.cos(slope), Math.sin(slope));
+        }
       }
     }
   }
-  vertices.push(0, 0, 0.129);
+  vertices.push(0, 0, PITCH / 2);
   normals.push(0, 0, 1);
   uvs.push(0.5, 0.5);
   const geometry = new T.BufferGeometry();
@@ -67,22 +71,22 @@ function scuffMap(random: () => number) {
       0.6 * Math.cos(x * 7 - 5 * y + Math.sin(9 * y)) +
       0.25 * Math.sin(23 * x + 12 * y);
     data[i] = 127 + grain * 26;
-    data[i + 1] = 147 + grain * 46 + 24 * film;
-    data[i + 2] = grain * 36;
+    data[i + 1] = 141 + grain * 48 + 32 * film;
+    data[i + 2] = grain * 12;
     data[i + 3] = 107 + film * 52 + grain * 39;
   }
   // Each score has a sunken groove, a raised edge and a broken tail.
-  for (let i = 0; i < 280; i++) {
+  for (let i = 0; i < 109; i++) {
     const x = random() * size;
     const y = random() * size;
     const a = random() * Math.PI;
-    const l = 1 + random() ** 4 * 80;
+    const l = 2 + random() ** 3 * 37;
     for (let j = 0; j < l; j++) {
       const u = (x + Math.cos(a) * j + size) % size;
       const v = (y + Math.sin(a) * j) % size;
       const k = (Math.floor(v) * size + Math.floor(u)) * 4;
       if (random() < 0.14) continue;
-      const strength = Math.sqrt(1 - j / l) * random();
+      const strength = Math.sqrt(1 - j / l) * (0.45 + 0.55 * random());
       data[k] = 140 - strength * 130;
       data[(k + 4) % data.length] = 140 + strength * 110;
       data[k + 1] = 205 + strength * 50;
@@ -100,12 +104,12 @@ function scuffMap(random: () => number) {
 
 function labelMaterial(wear: T.DataTexture, pads: Pad[]) {
   const material = new T.MeshPhysicalMaterial({
-    roughness: 0.51,
+    roughness: 0.67,
     roughnessMap: wear,
     bumpMap: wear,
-    bumpScale: 0.00076,
-    clearcoat: 0.13,
-    clearcoatRoughness: 0.41,
+    bumpScale: 0.00086,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.31,
   });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.padCenter = { value: pads.map((pad) => pad.center) };
@@ -135,14 +139,14 @@ function labelMaterial(wear: T.DataTexture, pads: Pad[]) {
         `
       #include <color_fragment>
       vec2 edgeUV = abs(vUv - 0.5);
-      vec2 corner = max(vec2(0.), edgeUV - 0.424);
-      float edge = smoothstep(0.04, 0.075, length(corner));
+      vec2 corner = max(vec2(0.), edgeUV - 0.402);
+      float edge = smoothstep(.055, .098, length(corner));
       vec4 score = texture2D(roughnessMap, vRoughnessMapUv);
-      float stain = smoothstep(.55,.94,score.a);
-      float chip = edge * smoothstep(.068,.23,score.b + stain * .084);
-      float abrasion = max(0.,score.b-.054);
-      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.52,.47,.36), .37*abrasion + .53*chip + .042*stain);
-      diffuseColor.rgb *= 1.0 - 0.23*edge - .075*stain;
+      float film = smoothstep(.55,.94,score.a);
+      float chip = edge * smoothstep(.052,.16,score.b + film * .095);
+      float abrasion = smoothstep(.036,.38,score.b);
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.69,.48,.25), .28*abrasion + .42*chip + .13*edge);
+      diffuseColor.rgb *= 1. - .11*edge - .078*film;
     `,
       )
       .replace(
@@ -150,17 +154,24 @@ function labelMaterial(wear: T.DataTexture, pads: Pad[]) {
         `
       #include <lights_fragment_end>
       #if PAD_COUNT > 0
-        // The pads also block skylight and sand bounce on the unlit faces.
-        // Integrate a short capsule along each pair of sealing rows.
+        // The animal is absent from the fixed light probe. Shade the flank
+        // facing its body, with more open sky toward the top of the puzzle.
         vec3 point = cameraPosition - vViewPosition * mat3(viewMatrix);
-        float covered = 0.;
+        vec3 den = mat3(viewMatrix) * vec3(-.8, 0., -.6);
+        float shelter = saturate(dot(geometryNormal, den)) * saturate(1.1 - .47*point.y);
+        reflectedLight.indirectDiffuse *= 1. - vec3(.72,.63,.57) * shelter;
+
+        // A capsule follows each pair of sealing rows. Warm light from the
+        // skin still reaches the label near the closest contact.
+        float distanceSq = 1.;
         for(int i=0; i<PAD_COUNT; ++i) {
           vec3 delta = point - padCenter[i];
           delta -= padTangent[i] * clamp(dot(delta,padTangent[i]),-.093,.093);
-          covered = max(covered,exp(-121.*max(0.,dot(delta,delta)-.0068)));
+          distanceSq = min(distanceSq,dot(delta,delta));
         }
-        reflectedLight.indirectDiffuse *= 1. - vec3(.55,.71,.76) * covered;
-        reflectedLight.indirectSpecular *= 1. - .71 * covered;
+        float covered = exp(-56.*max(0.,distanceSq-.0068));
+        reflectedLight.indirectDiffuse *= 1. - vec3(.50,.72,.82) * covered;
+        reflectedLight.indirectSpecular *= 1. - vec3(.16,.48,.62) * covered;
       #endif
     `,
       );
@@ -176,9 +187,9 @@ export function createPuzzle(pads: Pad[] = []) {
   const random = () => ((seed = Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const wear = scuffMap(random);
   const blocks = new T.InstancedMesh(
-    new RoundedBoxGeometry(0.248, 0.248, 0.248, 2, 0.02),
+    new RoundedBoxGeometry(0.248, 0.248, 0.248, 2, 0.023),
     new T.MeshStandardMaterial({
-      color: "#1d2223",
+      color: "#3e3933",
       roughnessMap: wear,
       roughness: 0.66,
       bumpMap: wear,

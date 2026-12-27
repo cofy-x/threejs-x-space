@@ -30,6 +30,8 @@ function ceiling(waves: Caustics) {
         float sun = max(0.,dot(v, sunDirection));
         color += vec3(1.,.98,.88) * (pow(sun,90.) * 4. + pow(sun,1300.) * 22.);
         color += vec3(.68,.97,1.) * (.08 + sky) * smoothstep(.05,.48,glint);
+        float sunward = smoothstep(.36,.76,sun) * smoothstep(.045,.245,v.y);
+        color += vec3(.36,.6,.47) * sunward * (.38 + 2.6*glint);
         gl_FragColor = vec4(color,1.);
       }
     `,
@@ -48,7 +50,7 @@ export function createLight(
   hdr: boolean,
 ) {
   const sky = ceiling(waves);
-  const sun = new T.DirectionalLight("#fff2db", 4.05);
+  const sun = new T.DirectionalLight("#ffdfb0", 4.45);
   sun.position.copy(sunDirection).multiplyScalar(14);
   sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { near: 3, far: 25, top: 4, bottom: -4, left: -4, right: 4 });
@@ -58,8 +60,12 @@ export function createLight(
   sun.castShadow = true;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const fill = new T.HemisphereLight("#afecff", "#e2b787", 1.1);
-  scene.add(sky, sun, sun.target, fill);
+  const fill = new T.HemisphereLight("#c1ecf4", "#ffc287", 1.53);
+  // The brightest patch of exposed sand is in front of the cube. A local
+  // fill gives the labels and lower arm a gradient the fixed probe misses.
+  const bounce = new T.PointLight("#ffe1b5", 7.2, 5.75);
+  bounce.position.set(2.32, 1.55, 3.5);
+  scene.add(sky, sun, sun.target, fill, bounce);
   let probe: T.WebGLRenderTarget | undefined;
 
   // Capture the illuminated, empty den before adding the moving animal.
@@ -76,8 +82,8 @@ export function createLight(
         size: mobile ? 64 : 128,
       });
       scene.environment = probe.texture;
-      scene.environmentIntensity = 0.6;
-      fill.intensity = 0.49;
+      scene.environmentIntensity = 0.52;
+      fill.intensity = 0.67;
     } finally {
       filter.dispose();
       renderer.shadowMap.autoUpdate = true;
