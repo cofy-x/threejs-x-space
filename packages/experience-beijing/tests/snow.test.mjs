@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createWorld } from "../src/world.ts";
+import { ground, shelterMap, footprint } from "../src/snow.ts";
+test("paw pads, boot treads and tires have distinct metric widths", () => {
+  assert.ok(footprint("paw", 0, -0.005) < 1);
+  assert.ok(footprint("paw", 0.021, 0) > 1);
+  assert.ok(footprint("tire", 0.02, 0) > 1);
+  assert.ok(footprint("boot", 0.038, 0.04) < 1);
+});
+test("compaction crosses a tile boundary, persists and fades under new snow", () => {
+  const w = createWorld();
+  w.roof(0, 0, 1, 1, 4);
+  const shelter = shelterMap(w);
+  const data = shelter.image.data;
+  assert.equal(data[2 * (16 * 6 + 640 * 106 * 16)], 96);
+  const snow = ground(w, shelter);
+  const read = () => snow.tiles.get(5 - 100 * 16).data[2 * (224 * 448 + 447)];
+  snow.stamp("boot", 24, -62, 0);
+  const first = read();
+  assert.ok(first > 0);
+  assert.ok(snow.packed(24.012, -62));
+  snow.stamp("boot", 24, -62, 0);
+  assert.ok(read() > first);
+  const second = read();
+  snow.update(-2, -5, 3);
+  assert.equal(read(), second);
+  snow.update(-2, -5, 9);
+  assert.equal(read(), second - 1);
+  snow.dispose();
+  shelter.dispose();
+});
