@@ -12,6 +12,7 @@ The project uses Three.js, React Three Fiber, React, TypeScript, and Vite in a p
 
 | Experience | Main interaction | Details |
 | :--- | :--- | :--- |
+| [13 — Dali — The Lake Wind](https://cofy-x.github.io/threejs-x-space/experiences/dali) | Walk through a Bai village and coast down to Erhai on a bicycle. | [Experience notes](packages/experience-dali/README.md) · [Original prompt](packages/experience-dali/docs/original-prompt.txt) |
 | [12 — Beiping — First Snow](https://cofy-x.github.io/threejs-x-space/experiences/beijing) | Walk home in the first snow of 1992, enter a Beijing courtyard and wipe a misty window. | [Experience notes](packages/experience-beijing/README.md) · [Original prompt](packages/experience-beijing/docs/original-prompt.txt) |
 | [11 — Hong Kong — The Last Fare](https://cofy-x.github.io/threejs-x-space/experiences/hong-kong) | Walk a neon street in the rain in 1998, then ride a red cab to Victoria Harbour. | [Experience notes](packages/experience-hong-kong/README.md) · [Original prompt in English](packages/experience-hong-kong/docs/original-prompt.md) |
 | [10 — Shanghai — The Long Summer](https://cofy-x.github.io/threejs-x-space/experiences/shanghai) | Walk a shikumen lane in 1996. See a bicycle shadow on cotton as a father comes home. | [Experience notes](packages/experience-shanghai/README.md) · [Original prompt in English](packages/experience-shanghai/docs/original-prompt.md) |
@@ -41,7 +42,7 @@ pnpm install
 pnpm dev
 ```
 
-The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `beijing`, `hong-kong`, `shanghai`, `suzhou`, `chongqing`, `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
+The local portal is available at `http://localhost:5173/` by default. Open an experience from the portal, or use `/experiences/<id>` with `dali`, `beijing`, `hong-kong`, `shanghai`, `suzhou`, `chongqing`, `after-rain`, `cube`, `courier`, `robot`, `living-ink`, `orbital`, or `mechanical-symphony` as the ID. The original `/experiences/turbofan` and `/experiences/turbofan.html` links open the first OPUS study. The `/threejs-x-space/` prefix applies to production builds, not the development server.
 
 ## Validation
 

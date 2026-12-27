@@ -1,3 +1,4 @@
+import { DaliPreview } from "./components/dali-preview";
 import type { ComponentType } from "react";
 import { BeijingPreview } from "./components/beijing-preview";
 import { HongKongPreview } from "./components/hong-kong-preview";
@@ -278,6 +279,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-beijing").then((module) => ({
         default: module.BeijingExperience,
+      })),
+  },
+  {
+    id: "dali",
+    number: "13",
+    title: "Dali — The Lake Wind",
+    shortTitle: "Dali",
+    description:
+      "An October afternoon on Erhai. Walk between lengths of indigo cotton, find a bicycle under the old tree and coast down to the water.",
+    path: "/experiences/dali",
+    tags: ["Bicycle Physics", "Wind", "Terrain"],
+    accent: "#24608b",
+    chromeTheme: "light",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Ride / Sit",
+    status: "live",
+    preview: DaliPreview,
+    load: () =>
+      import("@threejs-x-space/experience-dali").then((module) => ({
+        default: module.DaliExperience,
       })),
   },
 ];

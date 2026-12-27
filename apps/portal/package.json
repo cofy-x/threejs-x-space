@@ -17,6 +17,7 @@
     "@threejs-x-space/experience-shanghai": "workspace:*",
     "@threejs-x-space/experience-hong-kong": "workspace:*",
     "@threejs-x-space/experience-beijing": "workspace:*",
+    "@threejs-x-space/experience-dali": "workspace:*",
     "@threejs-x-space/experience-suzhou": "workspace:*",
     "@threejs-x-space/experience-courier": "workspace:*",
     "@threejs-x-space/experience-cube": "workspace:*",
