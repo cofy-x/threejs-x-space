@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { BeijingPreview } from "./components/beijing-preview";
 import { HongKongPreview } from "./components/hong-kong-preview";
 import { ShanghaiPreview } from "./components/shanghai-preview";
 import { SuzhouPreview } from "./components/suzhou-preview";
@@ -257,6 +258,26 @@ export const EXPERIENCES: ExperienceMeta[] = [
     load: () =>
       import("@threejs-x-space/experience-hong-kong").then((module) => ({
         default: module.HongKongExperience,
+      })),
+  },
+  {
+    id: "beijing",
+    number: "12",
+    title: "Beiping — First Snow",
+    shortTitle: "Beijing",
+    description:
+      "Beijing, 1992. Follow bicycle tracks through the first snow. Beyond the red gate, someone is lifting the curtain for dinner.",
+    path: "/experiences/beijing",
+    tags: ["First Person", "Snow Simulation", "Global Illumination"],
+    accent: "#a84430",
+    chromeTheme: "dark",
+    runtime: "WebGL 2 / Three.js",
+    interaction: "Walk / Open doors / Wipe glass",
+    status: "live",
+    preview: BeijingPreview,
+    load: () =>
+      import("@threejs-x-space/experience-beijing").then((module) => ({
+        default: module.BeijingExperience,
       })),
   },
 ];
