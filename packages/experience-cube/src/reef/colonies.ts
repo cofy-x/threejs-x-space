@@ -124,19 +124,19 @@ function urchin(surface: Surface, anchor: Anchor, radius: number, mobile: boolea
 export function addColonies(surface: Surface, mobile: boolean, anchors: Anchor[]) {
   const random = sequence(1967);
   for (const [x, y, z, radius, size, count, tubular] of [
-    [-2.13, 1.96, 1.14, 0.28, 0.075, 15, false],
-    [-2.29, 1.57, 0.99, 0.17, 0.039, 8, false],
-    [-1.67, 1.76, 0.41, 0.23, 0.056, 11, true],
-    [-2.46, 1.22, 1.11, 0.26, 0.073, 12, false],
-    [-2.03, 2.26, 1.19, 0.2, 0.042, 8, true],
+    [-2.48, 1.96, 1, 0.28, 0.075, 15, false],
+    [-2.64, 1.57, 0.85, 0.17, 0.039, 8, false],
+    [-2.02, 1.76, 0.27, 0.23, 0.056, 11, true],
+    [-2.75, 1.22, 0.97, 0.26, 0.073, 12, false],
+    [-2.38, 2.26, 1.05, 0.2, 0.042, 8, true],
     [-2.19, 0.41, 2.47, 0.22, 0.068, 9, false],
     [1.05, 0.25, 2.68, 0.25, 0.057, 12, false],
     [3.27, 0.42, 0.86, 0.31, 0.082, 13, true],
     [2.83, 0.28, -0.16, 0.31, 0.067, 15, false],
     [4.28, 0.93, 0.28, 0.32, 0.087, 13, false],
     [1.91, 0.34, -2.27, 0.42, 0.083, 12, true],
-    [-0.91, 2.72, 0.09, 0.22, 0.058, 10, false],
-    [0.64, 2.92, -0.92, 0.21, 0.072, 7, true],
+    [-1.26, 2.72, -0.05, 0.22, 0.058, 10, false],
+    [0.29, 2.92, -1.06, 0.21, 0.072, 7, true],
   ] as const) {
     const occupied: T.Vector3[] = [];
     for (const anchor of patch(anchors, x, y, z, radius)) {
@@ -147,7 +147,7 @@ export function addColonies(surface: Surface, mobile: boolean, anchors: Anchor[]
     }
   }
   for (const [x, y, z, size] of [
-    [-2.37, 1.66, 0.9, 0.134],
+    [-2.72, 1.66, 0.76, 0.134],
     [3.03, 0.28, 0.33, 0.172],
     [1.46, 0.28, 2.72, 0.12],
   ] as const) {

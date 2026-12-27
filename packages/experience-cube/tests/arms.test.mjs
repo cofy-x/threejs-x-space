@@ -62,12 +62,37 @@ function contacts(root, pose) {
   return seals;
 }
 
+test("idle arms cradle the lower front tile and top while the resting arms hug the sand", (t) => {
+  const model = instrument(t);
+  const sample = createPose();
+  const rig = createArmRig();
+  for (const ambient of [0, 1.5, 3, 5, 7, 10]) {
+    const pose = sample(moves, 0, ambient);
+    model.update(pose);
+    const inverse = pose.cubeRotation.clone().invert();
+    const [front, top, left, right] = model.pads.map(({ center }) =>
+      center.clone().sub(pose.cubePosition).applyQuaternion(inverse),
+    );
+    assert.equal(contacts(model.root, pose).length, 24, "all four pads sealed before reaching");
+    assert.ok(front.z > 0.387 && front.y < -0.129);
+    assert.ok(top.y > 0.387);
+    assert.ok(left.y < -0.387 && right.y < -0.387);
+    rig.update(pose);
+    for (const arm of rig.arms.filter((arm) => !arm.working)) {
+      // The planted portion faces the sand. Lifted tips stay below the cube midpoint.
+      const exposed = arm.frames.slice(28);
+      assert.ok(exposed.every(({ center, radius }) => center.y + radius < pose.cubePosition.y));
+      assert.ok(exposed.some(({ center, radius, normal }) => center.y <= radius && normal.y < -0.8));
+    }
+  }
+});
+
 test("six sealed cups follow the driver while at least two other pads counter the torque", (t) => {
   const model = instrument(t);
   const sample = createPose();
   for (const move of moves) {
     let reference;
-    for (const phase of [0.09, 0.21, 0.33, 0.41, 0.53, 0.61, 0.73, 0.79, 0.91]) {
+    for (const phase of [0.09, 0.16, 0.21, 0.33, 0.41, 0.53, 0.61, 0.73, 0.79, 0.85, 0.91]) {
       const pose = sample([move], MOVE_SECONDS * phase, phase * 2.6);
       model.update(pose);
       const seals = contacts(model.root, pose);

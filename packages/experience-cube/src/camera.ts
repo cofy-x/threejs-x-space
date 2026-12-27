@@ -5,9 +5,9 @@ export const VIEWS = ["Habitat", "Macro", "Cinematic"] as const;
 export type View = (typeof VIEWS)[number];
 
 const { clamp, lerp } = MathUtils;
-const nearEye = new Vector3(-0.48, 1.45, 0.44);
-const den = new Vector3(-0.02, 0.986, 0.58);
-const detail = new Vector3(0.04, 0.954, 0.89);
+const nearEye = new Vector3(-0.61, 1.477, 0.744);
+const den = new Vector3(0.024, 1.16, 0.54);
+const detail = new Vector3(0.02, 1.076, 0.89);
 
 export function createDirector(
   camera: PerspectiveCamera,
@@ -109,8 +109,8 @@ export function createDirector(
     }
 
     target.copy(close ? detail : den);
-    station.set(close ? -1.93 : -2.84, close ? 1.78 : 1.82, close ? 4.11 : 6.08);
-    fov = close ? 32.8 : 30.4;
+    station.set(close ? -2.02 : -3.25, close ? 1.84 : 1.98, close ? 4.18 : 6.09);
+    fov = close ? 33.4 : 31.1;
     aperture = close ? 1.55 : 0.92;
     let approach = close ? 1 : 0;
     if (view === "Cinematic") {
@@ -128,23 +128,23 @@ export function createDirector(
       approach = inspect * 0.76;
       station.set(
         -4.49 + 2.38 * emerge + 3.83 * cross - 4.56 * settle,
-        1.22 + 0.6 * emerge - 0.57 * cross + 0.57 * settle,
-        5.62 - 1.25 * emerge + 0.38 * cross + 1.33 * settle + 0.17 * inspect,
+        1.47 + 0.42 * emerge - 0.27 * cross + 0.36 * settle,
+        5.62 - 1.25 * emerge + 0.38 * cross + 1.33 * settle + 0.68 * inspect,
       );
       target.lerp(detail, inspect);
       target.y -= 0.041 * inspect;
       if (!reduced) target.y -= 0.025 * pose.effort;
-      fov = lerp(31.7, 30.2, inspect);
+      fov = lerp(31.7, 31.1, inspect);
       aperture = lerp(1, 1.43, inspect);
     }
 
     // Portrait is a separate, more frontal two-subject composition.
-    station.x *= 1 - 0.58 * portrait;
+    station.x *= 1 - 0.45 * portrait;
     station.z += portrait * (close ? 0.31 : 0.18);
-    target.x += (view === "Habitat" ? 0.12 : 0.195) * portrait;
+    target.x += (view === "Habitat" ? 0.028 : 0.063) * portrait;
     target.z += 0.12 * portrait;
     const span = lerp(
-      2.86 - 0.66 * approach,
+      3.09 - 0.58 * approach,
       4.88 - 2.03 * approach,
       ease(0.52, 1.4, camera.aspect),
     );

@@ -155,7 +155,7 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
     const particles = createParticles(waves, mobile);
     cleanup.push(particles.dispose);
     scene.add(character.root, arms.root, puzzle.root);
-    const footprint = createFootprint(reef.root, arms.root, mobile);
+    const footprint = createFootprint(reef.root, arms.root, mobile, puzzle.root.position);
     cleanup.push(footprint.dispose);
     lightSurfaces(scene, waves);
     const director = createDirector(
@@ -172,6 +172,7 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
     let width = 0,
       height = 0;
     let currentScale = 0;
+    let resizePending = false;
     const renderScale = createRenderScale(mobile);
     // Moving a window between displays can change DPR without a CSS resize.
     const preferredScale = (dt = 0) =>
@@ -189,6 +190,7 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
       renderedTime = -1;
     }
     function resize() {
+      resizePending = false;
       const w = Math.max(1, canvas.clientWidth);
       const h = Math.max(1, canvas.clientHeight);
       const resized = w !== width || h !== height;
@@ -204,7 +206,12 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
         setBuffer(nextWidth, nextHeight);
     }
     resize();
-    const observer = new ResizeObserver(resize);
+    // ResizeObserver runs after animation callbacks. Resizing the WebGL
+    // buffer there clears the just-drawn frame before the browser paints it.
+    // Keep the old image until we can resize and redraw in the same frame.
+    const observer = new ResizeObserver(() => {
+      resizePending = true;
+    });
     observer.observe(canvas);
     cleanup.push(() => observer.disconnect());
 
@@ -226,7 +233,7 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
     function draw(dt: number) {
       puzzle.update(pose);
       arms.update(pose);
-      character.update(pose.ambient, pose.gaze, pose.effort);
+      character.update(pose);
       reef.update(pose.ambient);
       footprint.update(renderer);
       post.render(scene, lens, pose.ambient, dt);
@@ -272,7 +279,7 @@ export function mountScene(canvas: HTMLCanvasElement, player: Playback, events: 
       try {
         const dt = last ? Math.min(0.25, (now - last) / 1000) : 0;
         last = now;
-        if (currentScale !== preferredScale(dt)) resize();
+        if (resizePending || currentScale !== preferredScale(dt)) resize();
         const advancing = player.playing;
         player.advance(dt);
         syncPose(dt);

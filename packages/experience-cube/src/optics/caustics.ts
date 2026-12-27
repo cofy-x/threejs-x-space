@@ -3,12 +3,13 @@ import { softShadows } from "./shadows";
 
 // Work on a periodic patch in the mean refracted ray's frame. The same field
 // modulates direct illumination, suspended matter and in-scattering.
-export const sunDirection = new T.Vector3(0.72, 1, 0.38).normalize();
+export const sunDirection = new T.Vector3(0.7, 1, -0.24).normalize();
+const wavePeriod = 4.3;
 export const lightCoordinates = /* glsl */ `
   uniform sampler2D causticMap;
   uniform vec3 sunDirection;
   vec2 waveUV(vec3 p) {
-    return (p.xz - p.y * (sunDirection.xz / sunDirection.y)) / 9.0;
+    return (p.xz - p.y * (sunDirection.xz / sunDirection.y)) / ${wavePeriod};
   }
 `;
 
@@ -65,12 +66,12 @@ export function createCaustics(mobile: boolean, hdr: boolean) {
           ripple(vec2( 2.,-8.), .0013, 1.04) +
           ripple(vec2( 8., 5.), .0008, 2.91) +
           ripple(vec2(-5.,-9.), .00065, 3.14);
-        vec3 normalAtSurface = normalize(vec3(-tilt.x, .85, -tilt.y));
+        vec3 normalAtSurface = normalize(vec3(-tilt.x, 1.3, -tilt.y));
         const float ior = 1.333;
         vec2 fromSky = -sunDirection.xz * ior;
         vec3 incident = vec3(fromSky.x, -sqrt(1. - dot(fromSky, fromSky)), fromSky.y);
         vec3 underwater = refract(incident, normalAtSurface, 1. / ior);
-        vec2 displacement = (underwater.xz / -underwater.y + sunDirection.xz / sunDirection.y) * (68. / 9.);
+        vec2 displacement = (underwater.xz / -underwater.y + sunDirection.xz / sunDirection.y) * (68. / ${wavePeriod});
         gl_Position = vec4(2. * (origin + displacement), 0., 1.);
       }
     `,
@@ -119,11 +120,13 @@ const lightChunk = T.ShaderChunk.lights_fragment_begin
     /* glsl */ `
     getDirectionalLightInfo( directionalLight, directLight );
     vec3 reefPoint = cameraPosition - vViewPosition * mat3(viewMatrix);
-    float bundle = textureLod(causticMap, waveUV(reefPoint), 1.56).r / .13;
-    float localDepth = max(0., 68. - reefPoint.y);
-    float scale = smoothstep(0., 45., localDepth) * exp(-.011 * abs(localDepth - 66.));
-    float caustic = mix(1., clamp(.285 + .80 * bundle, .41, 3.65), scale);
-    directLight.color *= caustic;
+    // Focus the ripples on the sand. The bundles spread out with height,
+    // leaving one broad moving key light over the eyes and the turning layer.
+    float spread = smoothstep(.035, .42, reefPoint.y);
+    float bundle = textureLod(causticMap, waveUV(reefPoint), 2.35 + spread).r / .13;
+    float focus = clamp(.09 + .27 * bundle, .15, 1.34);
+    float softKey = clamp(.73 + .27 * bundle, .74, 1.43);
+    directLight.color *= mix(focus, softKey, spread);
   `,
   );
 

@@ -145,7 +145,7 @@ export const EXPERIENCES: ExperienceMeta[] = [
     title: "Octo's Cube",
     shortTitle: "Octo's Cube",
     description:
-      "At the mouth of a reef den, a wild octopus has found a puzzle. Watch its suckers grip the cube, then move in for a closer look.",
+      "Octo has found a puzzle on the reef. Follow those amber eyes to the next turn, then move closer to see how the arms work together.",
     path: "/experiences/cube",
     tags: ["Blender", "Character Animation", "Rubik's Cube"],
     accent: "#79b9b2",

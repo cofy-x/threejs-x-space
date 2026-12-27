@@ -70,12 +70,16 @@ export function createPose() {
     layerRotation.identity();
     if (move) layerRotation.setFromAxisAngle(AXES[move.axis], move.turns * Math.PI * 0.5 * turn);
 
-    // The glance leads the reach. Saccades stop during contact.
+    // A quick glance picks out an off-center tile before contact. Track
+    // that tile as it rotates, then let the eyes return to the whole cube.
     const attention = ease(0.01, 0.11, fraction) * (1 - ease(0.79, 0.96, fraction));
     const glance = ease(0.86, 0.99, Math.sin(ambient * 1.1 - 1.6));
     gaze.set(0.12 - 0.34 * glance, 0.13 - 0.15 * glance, 0.04);
     if (move) {
       focus.copy(AXES[move.axis]).multiplyScalar(0.37 * move.layer);
+      const across = move.axis === "x" ? "z" : "x";
+      focus[across] = move.layer * 0.183;
+      focus.applyQuaternion(layerRotation);
       gaze.lerp(focus, attention);
     }
     gaze.applyQuaternion(cubeRotation).add(cubePosition);

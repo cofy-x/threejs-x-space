@@ -58,8 +58,8 @@ export const volume = /* glsl */ `
       blocked += weight;
       reflected += weight * min(texture2D(plate, uv).rgb, vec3(1.6));
     }
-    float ao = max(.29, 1. - 2.55 * blocked / float(CONTACT_STEPS));
-    return vec3(ao) + .77 * reflected / float(CONTACT_STEPS);
+    float ao = max(.38, 1. - 2.13 * blocked / float(CONTACT_STEPS));
+    return vec3(ao) + .9 * reflected / float(CONTACT_STEPS);
   }
 
   float visibility(vec3 coord) {
@@ -82,12 +82,18 @@ export const volume = /* glsl */ `
     for(int i=0; i<RAY_STEPS; i++){
       float t = (float(i)+noise)/float(RAY_STEPS);
       vec2 p = uv + drift*t;
+      // The swell and a crossing set of shorter ripples run past the mouth
+      // of the den. Project the same field along both sets of crests so
+      // that the shafts stay in the water as the observer moves around.
+      vec2 crest = mat2(.75,-.66,.66,.75) * p;
+      vec2 longWave = mat2(.91,-.41,.41,.91) * p;
       float focus = textureLod(causticMap, p, 3.5).r;
-      float swell = textureLod(causticMap, p*.47 + .27, 3.15).r;
-      // Fine-scale interference inside a bundle of refracted rays.
-      float filaments = textureLod(causticMap, mat2(1.75,-.12,-.85,.21)*p, 2.5).r;
-      float energy = min(2.38, .19 + focus*2.8 + swell*1.56 + filaments*1.69);
-      lit += visibility(shadowStart + t * shadowSpan) * energy;
+      float swell = textureLod(causticMap, longWave * vec2(1.75,.035), 3.).r;
+      float filaments = textureLod(causticMap, crest * vec2(3.3,.045), 2.85).r;
+      float energy = .48 + focus * .95
+        + smoothstep(-.28, .57, crest.x) * (.34 + filaments * 2.15)
+        + smoothstep(-.59, -.02, longWave.x) * swell * 1.51;
+      lit += visibility(shadowStart + t * shadowSpan) * min(2.6, energy);
     }
     return lit / float(RAY_STEPS);
   }
@@ -119,16 +125,16 @@ export const underwater = /* glsl */ `
     // A diver's short-range white balance keeps the near field warm.
     // The open-water path attenuates red first, then green and blue.
     float path = .085*distanceInWater + max(0., distanceInWater - focalDistance - .92);
-    vec3 transmission = exp(-vec3(.217,.119,.093)*path);
-    float upwards = smoothstep(-.17,.21,ray.y);
-    vec3 sea = mix(vec3(.001,.017,.052),vec3(.003,.16,.263),upwards);
+    vec3 transmission = exp(-vec3(.268,.159,.128)*path);
+    float upwards = smoothstep(-.23,.23,ray.y);
+    vec3 sea = mix(vec3(.002,.023,.042),vec3(.003,.153,.18),upwards);
     float column = light.a / .33;
     vec3 scatter = sea * (1. - transmission) * (.51 + .65*column);
-    float sunlight = max(0.,column-.85);
-    scatter += vec3(.158,.342,.36) * sunlight * (1.-exp(-.083*path));
-    float openWater = smoothstep(-.24,.23,ray.y);
+    float sunlight = max(0.,column-.94);
+    scatter += vec3(.066,.14,.17) * sunlight * (1.-exp(-.083*path));
+    float openWater = smoothstep(-.095,.185,ray.y);
     vec3 result = radiance * transmission + scatter;
-    result += vec3(.046,.185,.234)*openWater*openWater*(1.-exp(-.088*path))*max(0.,column-.48);
+    result += vec3(.35,.82,.6)*openWater*openWater*(1.-exp(-.088*path))*max(0.,column-.7);
     if (-v.z > clipPlanes.y * .99) result += radiance * .06;
 
     // Pack a signed circle of confusion with the scene-linear radiance.

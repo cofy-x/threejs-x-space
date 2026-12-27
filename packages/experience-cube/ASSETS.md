@@ -13,23 +13,23 @@ All character and reef geometry, pigment and surface maps, cube details and moti
 | Puzzle, wear and sand caught in seams | [Puzzle construction](src/puzzle.ts) | Rounded blocks, rolled label edges, a generated scratch and roughness map and instanced grains |
 | Portal cover | A [Habitat frame](../../apps/portal/public/octos-cube.webp) from the running page, at 1.58 seconds in the opening scramble | The [preview component](../../apps/portal/src/components/cube-preview.tsx) references it through the Portal base URL |
 
-Rebuild the character following the [Blender guide](docs/blender/README.md). Use the [reef guide](docs/reef.md) for the Python dependencies, compression tools, separate export directory and placement checks. To refresh the cover, capture the unadorned WebGL canvas at 1472 × 1024 from the opening seed, then encode a single WebP at quality 84. The scene uses no photographic backgrounds or video textures.
+Rebuild the character following the [Blender guide](docs/blender/README.md). Use the [reef guide](docs/reef.md) for the Python dependencies, compression tools, separate export directory and placement checks. To refresh the cover, set a 1472 × 1024 viewport and enable reduced motion to hold the water and camera still. Seek to 1.58 seconds in Habitat with the opening seed, export the clean 4K frame, then scale to 1472 × 1024 with Lanczos and encode one WebP at quality 84. The scene uses no photographic backgrounds or video textures.
 
 ## Runtime contract
 
 One scene unit is about 7.3 cm. The sand is near Y = 0, +Y is up and +Z faces the viewer. The puzzle measures about 5.65 cm across. The [camera](src/camera.ts), [pose](src/timeline.ts) and arm constraints share these coordinates.
 
-- The character GLB is about 2.88 MB. It contains 102,648 rendered triangles, two materials and four embedded WebP maps. The two eyes share sphere geometry. Both have independent pivots.
+- The character GLB is about 2.11 MB. It contains 78,648 rendered triangles, two materials and four embedded WebP maps. The two eyes share sphere geometry. Both have independent pivots.
 - Preserve the identity root `Octo`, mantle pivot `OctoMantle` at [0, 0.76, 0] and skin mesh `OctoSkin`. Retain the `Inhale` and `Focus` shape keys, UVs, normals and linear vertex pigment. Motion is sampled at runtime.
-- `EyeLeft` and `EyeRight` have rest centers at [−0.478, 1.497, 0.349] and [0.474, 1.423, 0.292] in world space. Keep `EyeLeftCornea` and `EyeRightCornea` under their corresponding pivots.
+- `EyeLeft` and `EyeRight` have rest centers at [−0.524, 1.498, 0.493] and [0.43, 1.625, 0.492] in world space. Keep `EyeLeftCornea` and `EyeRightCornea` under their corresponding pivots.
 - The desktop [limestone](src/assets/reef/limestone.glb) and mobile [shelf](src/assets/reef/shelf-lite.glb) share the `Shelf` and `Cobble` node contract. Load exactly one model per visit. The shelf carries baked occlusion in its vertex colors. Color maps use sRGB and relief maps use linear data.
 - The GLBs use `EXT_meshopt_compression`. The character also requires `EXT_texture_webp` and the reef uses `KHR_mesh_quantization`. Three.js supplies the loader and the bundled Meshopt decoder. No decoder download or CDN is needed.
 
 ## Visual studies
 
-Photographs were used for observation only. No pixels, scans or geometry from these sources are included.
+The original photographic studies informed the reef, surface response and movement. Two AI concept images based on an earlier WebGL frame helped explore character proportions, colors and staging. The final sculpt, maps and motion are procedural. The Portal cover comes from the running scene. No reference images, scans or third-party geometry are embedded in the experience.
 
-- [Monterey Bay Aquarium](https://www.montereybayaquarium.org/animals/animals-a-to-z/giant-pacific-octopus) and [Natural History Museum](https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html) informed the mantle silhouette, orbital folds and pigmentation.
+- [Monterey Bay Aquarium](https://www.montereybayaquarium.org/animals/animals-a-to-z/giant-pacific-octopus) and [Natural History Museum](https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html) informed the initial mantle, iris and pigmentation studies.
 - [Alaska Wildlife Alliance](https://www.akwildlife.org/speciesspotlights/giantpacificoctopus) and [Deutschlandfunk Kultur](https://www.deutschlandfunkkultur.de/kraken-neugierig-geschickt-und-unglaublich-schlau-100.html) informed the sucker rows and the way an arm wraps around an object.
 - [Into the Blue](https://www.intotheblue.it/gallery/molluschi-mollusca/polpo-octopus-vulgaris/) and [the shallow water at Šunj Beach](https://www.holidaycheck.de/pi/sunj-beach/ae9ab542-9be2-38f7-a1ae-4fc918211579) informed the den, open water and refracted sunlight.
 

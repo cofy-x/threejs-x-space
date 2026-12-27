@@ -92,7 +92,7 @@ function seabed(mobile: boolean, color: T.Texture, relief: T.Texture, contact: C
       }
       const tint =
         (0.94 + 0.05 * sin(x * 3 + z) - 0.075 * cos(6.45 * z + x * 1.7)) * (1 - 0.85 * occlusion);
-      pigments.set([tint, tint, tint * 0.99], i * 3);
+      pigments.set([tint * 1.29, tint * 0.81, tint * 0.675], i * 3);
       i++;
     }
   }
@@ -113,9 +113,11 @@ function seabed(mobile: boolean, color: T.Texture, relief: T.Texture, contact: C
       shader.fragmentShader.replace(
         "#include <normal_fragment_maps>",
         `
+        // Pale shell dust fills the grooves between the larger grains.
+        diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * vec3(.74,.62,.53), .48);
         diffuseColor.rgb *= texture2D(sandContact, .5 + vec2(.24,-.24) * vMapUv).r;
         vec3 grain = texture2D(sandSlopes, vMapUv).rgb;
-        vec2 slope = (grain.xy * 2.0 - 1.0) * 1.14;
+        vec2 slope = (grain.xy * 2.0 - 1.0) * .78;
         vec3 bump = mat3(viewMatrix) * vec3(slope.x, 0.0, -slope.y);
         normal = normalize(normal + bump);
         roughnessFactor = grain.z;
@@ -168,7 +170,7 @@ function limestone(color: T.Texture, relief: T.Texture, painted: boolean) {
       vec3 chalk = texture2D(reefColor, reefUV.zy).rgb * w.x
         + texture2D(reefColor, reefUV.xz).rgb * w.y
         + texture2D(reefColor, reefUV.xy).rgb * w.z;
-      diffuseColor.rgb *= chalk;
+      diffuseColor.rgb *= mix(vec3(.065,.09,.10), chalk, .52);
       vec3 dx = texture2D(reefSlopes, reefUV.zy).rgb;
       vec3 dy = texture2D(reefSlopes, reefUV.xz).rgb;
       vec3 dz = texture2D(reefSlopes, reefUV.xy).rgb;
@@ -176,7 +178,7 @@ function limestone(color: T.Texture, relief: T.Texture, painted: boolean) {
       vec3 delta = vec3(0.0, dx.yx - .5) * w.x
         + vec3(dy.x - .5, 0.0, dy.y - .5) * w.y
         + vec3(dz.xy - .5, 0.0) * w.z;
-      reefN = normalize(reefN + 2.12 * (delta - reefN * dot(reefN, delta)));
+      reefN = normalize(reefN + 1.57 * (delta - reefN * dot(reefN, delta)));
       normal = mat3(viewMatrix) * reefN;
     `,
       );
@@ -239,6 +241,9 @@ export function createGround(
   arch.material = stone;
   arch.name = "Undercut limestone";
   arch.castShadow = arch.receiveShadow = true;
+  // Raise the overhang from the sand plane and leave dark water between
+  // the sponge colony and the mantle. Preserve the GLB decode transform.
+  arch.applyMatrix4(new T.Matrix4().makeScale(1, 1.09, 1).setPosition(-0.35, 0, -0.14));
   arch.updateMatrix();
   attachments(anchors, contact, arch.geometry, arch.matrix, 1);
   root.add(arch);
